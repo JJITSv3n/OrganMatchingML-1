@@ -20,7 +20,14 @@ def predict_compatibility(donors_df, recipients_df, model_path='models/random_fo
         print("⚠️ No valid donor-recipient pairs to predict.")
         return []
     
-    X = X_df[feature_columns].fillna(X_df[feature_columns].median())
+    X = X_df[feature_columns].copy()
+    for col in X.columns:
+        median_value = X[col].median()
+        if pd.isna(median_value):
+            X[col] = X[col].fillna(0)
+            print(f"⚠️ Column '{col}' has no values during prediction - using 0 as default")
+        else:
+            X[col] = X[col].fillna(median_value)
     
     predictions_proba = model.predict_proba(X)[:, 1]
     

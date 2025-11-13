@@ -18,10 +18,25 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
         print("⚠️ No valid donor-recipient pairs found. Cannot train model.")
         return None
     
-    feature_columns = [col for col in X_df.columns if col not in ['donor_id', 'recipient_id']]
-    X = X_df[feature_columns].fillna(X_df[feature_columns].median())
+    if len(X_df) < 5:
+        print(f"⚠️ Only {len(X_df)} samples available. Need at least 5 for proper training.")
+        print("   Using all data for training (no test split).")
     
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    feature_columns = [col for col in X_df.columns if col not in ['donor_id', 'recipient_id']]
+    
+    X = X_df[feature_columns].copy()
+    for col in X.columns:
+        median_value = X[col].median()
+        if pd.isna(median_value):
+            X[col] = X[col].fillna(0)
+            print(f"⚠️ Column '{col}' has no values - using 0 as default")
+        else:
+            X[col] = X[col].fillna(median_value)
+    
+    if len(X_df) >= 5:
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    else:
+        X_train, X_test, y_train, y_test = X, X[:0], y, y[:0]
     
     print(f"📊 Training on {len(X_train)} samples, testing on {len(X_test)} samples...")
     
@@ -36,21 +51,25 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     model.fit(X_train, y_train)
     
-    y_pred = model.predict(X_test)
-    y_pred_proba = model.predict_proba(X_test)[:, 1]
-    
     print("\n✅ Model Training Complete!")
-    print("\n📈 Classification Report:")
-    print(classification_report(y_test, y_pred, zero_division=0))
     
-    try:
-        auc_score = roc_auc_score(y_test, y_pred_proba)
-        print(f"\n🎯 ROC AUC Score: {auc_score:.4f}")
-    except:
-        print("\n⚠️ Could not calculate ROC AUC (may need more diverse data)")
-    
-    print("\n🔢 Confusion Matrix:")
-    print(confusion_matrix(y_test, y_pred))
+    if len(X_test) > 0:
+        y_pred = model.predict(X_test)
+        y_pred_proba = model.predict_proba(X_test)[:, 1]
+        
+        print("\n📈 Classification Report:")
+        print(classification_report(y_test, y_pred, zero_division=0))
+        
+        try:
+            auc_score = roc_auc_score(y_test, y_pred_proba)
+            print(f"\n🎯 ROC AUC Score: {auc_score:.4f}")
+        except:
+            print("\n⚠️ Could not calculate ROC AUC (may need more diverse data)")
+        
+        print("\n🔢 Confusion Matrix:")
+        print(confusion_matrix(y_test, y_pred))
+    else:
+        print("\n⚠️ Skipping evaluation metrics (insufficient test data)")
     
     print(f"\n💾 Saving model to {model_path}...")
     os.makedirs(os.path.dirname(model_path), exist_ok=True)
