@@ -50,6 +50,24 @@
         </div>
         
         <div class="card mt-4">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> ROC Curve</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="rocChart" height="300"></canvas>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Confusion Matrix</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="confusionChart" height="300"></canvas>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
             <div class="card-header bg-success text-white">
                 <h5 class="mb-0"><i class="fas fa-info-circle"></i> Model Information</h5>
             </div>
@@ -124,6 +142,71 @@ new Chart(ctx, {
         }
     }
 });
+
+fetch('/api/evaluate')
+    .then(response => response.json())
+    .then(data => {
+        if (data.roc_curve) {
+            const rocCtx = document.getElementById('rocChart').getContext('2d');
+            new Chart(rocCtx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: `ROC Curve (AUC = ${data.roc_curve.auc_score.toFixed(3)})`,
+                        data: data.roc_curve.fpr.map((x, i) => ({x: x, y: data.roc_curve.tpr[i]})),
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true,
+                        tension: 0
+                    }, {
+                        label: 'Random Classifier',
+                        data: [{x: 0, y: 0}, {x: 1, y: 1}],
+                        borderColor: '#6b7280',
+                        borderDash: [5, 5],
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: { display: true, text: 'False Positive Rate' },
+                            min: 0, max: 1
+                        },
+                        y: {
+                            type: 'linear',
+                            title: { display: true, text: 'True Positive Rate' },
+                            min: 0, max: 1
+                        }
+                    }
+                }
+            });
+        }
+        
+        if (data.confusion_matrix) {
+            const cm = data.confusion_matrix;
+            const confusionCtx = document.getElementById('confusionChart').getContext('2d');
+            new Chart(confusionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['True Negative', 'False Positive', 'False Negative', 'True Positive'],
+                    datasets: [{
+                        label: 'Count',
+                        data: [cm[0][0], cm[0][1], cm[1][0], cm[1][1]],
+                        backgroundColor: ['#10b981', '#ef4444', '#ef4444', '#10b981']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+                    }
+                }
+            });
+        }
+    })
+    .catch(error => console.error('Error loading evaluation metrics:', error));
 
 function retrainModel() {
     if (confirm('This will retrain the ML model with current data. Continue?')) {

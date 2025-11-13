@@ -353,11 +353,31 @@ def matches():
         donor = Donor.query.get(pred['donor_id'])
         recipient = Recipient.query.get(pred['recipient_id'])
         if donor and recipient:
+            compatibility_score = pred['compatibility_percentage']
             matches_with_details.append({
                 'donor': donor,
                 'recipient': recipient,
-                'compatibility': pred['compatibility_percentage']
+                'compatibility': compatibility_score
             })
+            
+            if compatibility_score >= 50:
+                try:
+                    existing_match = MatchHistory.query.filter_by(
+                        donor_id=donor.id,
+                        recipient_id=recipient.id
+                    ).first()
+                    
+                    if not existing_match:
+                        match_record = MatchHistory(
+                            donor_id=donor.id,
+                            recipient_id=recipient.id,
+                            compatibility_score=compatibility_score
+                        )
+                        db.session.add(match_record)
+                        db.session.commit()
+                except Exception as e:
+                    db.session.rollback()
+                    print(f"Warning: Failed to log match history for D{donor.id}-R{recipient.id}: {str(e)}")
     
     return render_template('matches.html', matches=matches_with_details)
 
@@ -543,13 +563,27 @@ def api_monthly():
             counts.append(stat.count)
             avg_scores.append(round(stat.avg_compatibility, 2) if stat.avg_compatibility else 0)
         
+        if not months:
+            from datetime import datetime, timedelta
+            today = datetime.now()
+            for i in range(5, -1, -1):
+                month_date = today - timedelta(days=i*30)
+                months.append(month_date.strftime('%Y-%m'))
+                counts.append(0)
+                avg_scores.append(0)
+        
         return jsonify({
             'months': months,
             'match_counts': counts,
             'average_compatibility': avg_scores
         }), 200
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({
+            'months': [],
+            'match_counts': [],
+            'average_compatibility': [],
+            'error': str(e)
+        }), 500
 
 @app.route('/api/evaluate', methods=['GET'])
 @login_required

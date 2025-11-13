@@ -96,6 +96,19 @@
     </div>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-chart-line text-info"></i> Monthly Match Statistics
+                </h5>
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-md-6 mb-3">
         <div class="card">
@@ -199,6 +212,78 @@ new Chart(ctx, {
         }
     }
 });
+
+fetch('/api/monthly')
+    .then(response => response.json())
+    .then(data => {
+        if (!data || !data.months || data.months.length === 0) {
+            console.warn('No monthly statistics available');
+            return;
+        }
+        
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: data.months,
+                datasets: [
+                    {
+                        label: 'Match Count',
+                        data: data.match_counts || [],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        yAxisID: 'y',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Average Compatibility (%)',
+                        data: data.average_compatibility || [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        yAxisID: 'y1',
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Number of Matches'
+                        },
+                        beginAtZero: true
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Average Compatibility (%)'
+                        },
+                        beginAtZero: true,
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+    })
+    .catch(error => {
+        console.error('Error loading monthly stats:', error);
+        document.getElementById('monthlyChart').parentElement.innerHTML = 
+            '<div class="alert alert-info">Monthly statistics will appear here once matches are recorded.</div>';
+    });
 
 function retrainModel() {
     if (confirm('This will retrain the ML model with current data. Continue?')) {
