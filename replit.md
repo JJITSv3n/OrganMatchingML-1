@@ -4,15 +4,37 @@
 OrganMatch is a comprehensive web-based organ donation matching system that uses Machine Learning (Random Forest) to predict donor-recipient compatibility. Built with Flask and scikit-learn, it helps hospitals identify the best organ matches based on medical, genetic, and geographical factors.
 
 ## Current Status
-✅ **Fully functional MVP deployed** (November 13, 2025)
+✅ **Fully functional MVP with Authentication** (November 13, 2025)
 - Web server running on port 5000
+- User authentication with login and registration
 - Database initialized with sample data (10 donors, 8 recipients)
 - ML model trained and ready for predictions
+- Location display for donors and recipients
 - All features tested and working
 
 ## Key Features Implemented
 
-### 1. Individual Registration Forms
+### 1. User Authentication
+- **Login Page** (`/login`)
+  - Secure username/password authentication
+  - Protected redirect to prevent open redirect attacks
+  - Session management with Flask-Login
+  - Beautiful gradient blue design
+  
+- **Registration Page** (`/register`)
+  - New user account creation
+  - Email and username validation
+  - Password confirmation
+  - Secure password hashing with Werkzeug
+  - Green gradient design
+
+- **Security Features**
+  - All routes protected with @login_required decorator
+  - Passwords hashed using Werkzeug's security functions
+  - Protection against open redirect and XSS attacks
+  - Session-based authentication
+
+### 2. Individual Registration Forms
 - **Add Donor Form** (`/add_donor`)
   - Fields: Name, Age, Blood Group, Organ Type, BMI, HLA Typing, GPS coordinates, Storage Hours, Organ Size, Medical conditions (Diabetes, Hypertension, Smoking, Alcohol)
   - All fields optional except Name and Organ Type
@@ -21,36 +43,36 @@ OrganMatch is a comprehensive web-based organ donation matching system that uses
   - Fields: Name, Age, Blood Group, Organ Needed, BMI, HLA Typing, GPS coordinates, Organ Size Needed, Medical conditions, Urgency Level
   - All fields optional except Name and Organ Needed
 
-### 2. CSV Bulk Upload
+### 3. CSV Bulk Upload
 - Upload donors and recipients via CSV files
 - Automatic data validation and import
 - Sample CSV templates provided in `/data` folder
 - Handles missing values intelligently
 
-### 3. Machine Learning Engine
+### 4. Machine Learning Engine
 - **Algorithm**: Random Forest Classifier (100 trees)
 - **Features**: 11 engineered features including HLA match score, blood compatibility, GPS distance, age difference, organ freshness, medical risk scores
 - **Output**: Compatibility percentage (0-100%)
 - **Accuracy**: 100% on test data (sample dataset)
 
-### 4. Smart Missing Data Handling
+### 5. Smart Missing Data Handling
 - Numeric fields: Uses dataset average
 - Blood group/HLA: Neutral default (0.5 score)
 - GPS: Skips distance if coordinates missing
 - Medical conditions: Assumes healthy (0)
 
-### 5. Interactive Dashboard
+### 6. Interactive Dashboard
 - Total counts for donors, recipients, possible matches
 - Organ distribution pie chart
 - Quick action buttons
 - Recent donors/recipients tables
 
-### 6. Compatibility Matching
+### 7. Compatibility Matching
 - View all donor-recipient matches sorted by compatibility
 - Color-coded scores (Green: 80-100%, Yellow: 50-79%, Red: 0-49%)
 - Filters by organ type automatically
 
-### 7. Model Evaluation
+### 8. Model Evaluation
 - Feature importance visualization
 - Model metrics and configuration
 - Manual retrain capability
@@ -58,15 +80,20 @@ OrganMatch is a comprehensive web-based organ donation matching system that uses
 ## Technical Architecture
 
 ### Database Schema
+**Users Table:**
+- id, username, email, password_hash, created_at
+
 **Donors Table:**
 - id, name, age, blood_group, organ_type, bmi, hla_typing
 - latitude, longitude, organ_storage_hours, organ_size
 - diabetes, hypertension, smoking, alcohol, created_at
+- **Location displayed in table**: Shows formatted GPS coordinates (lat, long)
 
 **Recipients Table:**
 - id, name, age, blood_group, organ_needed, bmi, hla_typing
 - latitude, longitude, organ_size_needed
 - diabetes, hypertension, urgency_level, created_at
+- **Location displayed in table**: Shows formatted GPS coordinates (lat, long)
 
 ### ML Feature Engineering
 1. **HLA Match Score**: Compares genetic markers (0-1 scale)
@@ -125,6 +152,16 @@ python app.py
 - `POST /api/retrain` - Retrain the ML model
 
 ## Recent Changes
+- **2025-11-13 (Latest)**: Added User Authentication & Location Display
+  - Implemented Flask-Login authentication system
+  - Created professional login and registration pages
+  - Added User model with secure password hashing
+  - Protected all routes with @login_required decorator
+  - Fixed open redirect vulnerability in login flow
+  - Added location (GPS coordinates) display column in donors table
+  - Added location (GPS coordinates) display column in recipients table
+  - Updated navigation to show logout option for authenticated users
+
 - **2025-11-13**: Production-ready MVP completed
   - Created complete Flask application
   - Implemented Random Forest ML model with robust error handling
@@ -153,12 +190,13 @@ python app.py
 - Uses SQLite (not suitable for high concurrency)
 - Development server (not production-ready)
 - Small sample dataset (may need more diverse data)
-- No user authentication yet
 - No data export functionality
+- No password reset functionality yet
 
 ## Future Enhancements
-1. Add user authentication and role-based access
-2. Implement real-time notifications for matches
+1. Add role-based access control (admin, doctor, coordinator)
+2. Add password reset functionality
+3. Implement real-time notifications for matches
 3. Add SHAP explainability for match decisions
 4. Create PDF reports for matches
 5. Add advanced filtering and search
@@ -167,6 +205,7 @@ python app.py
 
 ## Dependencies
 - Flask 3.0.0 - Web framework
+- Flask-Login 0.6.3 - User session management
 - SQLAlchemy - Database ORM
 - scikit-learn 1.3.2 - Machine learning
 - pandas 2.1.3 - Data processing
