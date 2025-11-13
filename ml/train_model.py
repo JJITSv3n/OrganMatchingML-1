@@ -98,3 +98,48 @@ def get_feature_importance(model, feature_columns):
     importances = model.feature_importances_
     feature_importance_dict = dict(zip(feature_columns, importances))
     return dict(sorted(feature_importance_dict.items(), key=lambda x: x[1], reverse=True))
+
+def get_model_metrics(donors_df, recipients_df, model_path='models/random_forest.joblib'):
+    """Get comprehensive model evaluation metrics including ROC and confusion matrix"""
+    model, feature_columns = load_model(model_path)
+    if model is None:
+        return None
+    
+    X_df, y = create_features(donors_df, recipients_df)
+    if len(X_df) == 0:
+        return None
+    
+    X = X_df[feature_columns].copy()
+    for col in X.columns:
+        median_value = X[col].median()
+        X[col] = X[col].fillna(median_value if not pd.isna(median_value) else 0)
+    
+    if len(X_df) < 5:
+        X_train, X_test, y_train, y_test = X, X[:0], y, y[:0]
+    else:
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    
+    metrics = {}
+    
+    if len(X_test) > 0:
+        y_pred = model.predict(X_test)
+        y_pred_proba = model.predict_proba(X_test)[:, 1]
+        
+        metrics['confusion_matrix'] = confusion_matrix(y_test, y_pred).tolist()
+        metrics['classification_report'] = classification_report(y_test, y_pred, zero_division=0, output_dict=True)
+        
+        try:
+            fpr, tpr, thresholds = roc_curve(y_test, y_pred_proba)
+            metrics['roc_curve'] = {
+                'fpr': fpr.tolist(),
+                'tpr': tpr.tolist(),
+                'auc_score': roc_auc_score(y_test, y_pred_proba)
+            }
+        except:
+            metrics['roc_curve'] = None
+    
+    metrics['feature_importance'] = get_feature_importance(model, feature_columns)
+    metrics['n_samples'] = len(X)
+    metrics['n_features'] = len(feature_columns)
+    
+    return metrics

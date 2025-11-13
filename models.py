@@ -95,3 +95,24 @@ class Recipient(db.Model):
             'urgency_level': self.urgency_level,
             'created_at': self.created_at.strftime('%Y-%m-%d %H:%M:%S')
         }
+
+class MatchHistory(db.Model):
+    __tablename__ = 'match_history'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    donor_id = db.Column(db.Integer, db.ForeignKey('donors.id'), nullable=False)
+    recipient_id = db.Column(db.Integer, db.ForeignKey('recipients.id'), nullable=False)
+    compatibility_score = db.Column(db.Float, nullable=False)
+    matched_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    donor = db.relationship('Donor', backref='matches')
+    recipient = db.relationship('Recipient', backref='matches')
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'donor_id': self.donor_id,
+            'recipient_id': self.recipient_id,
+            'compatibility_score': self.compatibility_score,
+            'matched_at': self.matched_at.strftime('%Y-%m-%d %H:%M:%S')
+        }

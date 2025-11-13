@@ -4,9 +4,10 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from urllib.parse import urlparse
 import os
 import pandas as pd
-from models import db, Donor, Recipient, User
-from ml.train_model import train_model, load_model, get_feature_importance
+from models import db, Donor, Recipient, User, MatchHistory
+from ml.train_model import train_model, load_model, get_feature_importance, get_model_metrics
 from ml.predict_model import predict_compatibility, get_best_matches
+from sqlalchemy import func
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -521,6 +522,57 @@ def distances():
     distances_data.sort(key=lambda x: x['distance_km'])
     
     return render_template('distances.html', distances=distances_data)
+
+@app.route('/api/monthly', methods=['GET'])
+@login_required
+def api_monthly():
+    """Return monthly match statistics for dashboard charts"""
+    try:
+        monthly_stats = db.session.query(
+            func.strftime('%Y-%m', MatchHistory.matched_at).label('month'),
+            func.count(MatchHistory.id).label('count'),
+            func.avg(MatchHistory.compatibility_score).label('avg_compatibility')
+        ).group_by('month').order_by('month').all()
+        
+        months = []
+        counts = []
+        avg_scores = []
+        
+        for stat in monthly_stats:
+            months.append(stat.month)
+            counts.append(stat.count)
+            avg_scores.append(round(stat.avg_compatibility, 2) if stat.avg_compatibility else 0)
+        
+        return jsonify({
+            'months': months,
+            'match_counts': counts,
+            'average_compatibility': avg_scores
+        }), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/evaluate', methods=['GET'])
+@login_required
+def api_evaluate():
+    """Return comprehensive model evaluation metrics"""
+    try:
+        donors = Donor.query.all()
+        recipients = Recipient.query.all()
+        
+        if not donors or not recipients:
+            return jsonify({'error': 'No data available'}), 400
+        
+        donors_df = pd.DataFrame([d.to_dict() for d in donors])
+        recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+        
+        metrics = get_model_metrics(donors_df, recipients_df)
+        
+        if metrics is None:
+            return jsonify({'error': 'Could not evaluate model'}), 500
+        
+        return jsonify(metrics), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/data/<path:filename>')
 def serve_data_file(filename):
