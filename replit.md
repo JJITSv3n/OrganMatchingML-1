@@ -101,6 +101,30 @@ OrganMatch is a comprehensive web-based organ donation matching system that uses
   - Summary statistics for distance distribution
   - Sorted by shortest distance first
 
+### 10. Automatic Model Retraining ⭐ NEW
+- **Background Retraining System**
+  - Model automatically retrains whenever donors or recipients are added
+  - Runs in background thread - web requests return immediately (no blocking)
+  - Works for individual additions and bulk CSV uploads
+  - Debouncing: 3-second delay after last change to batch rapid updates
+  
+- **Smart Queue Management**
+  - Prevents concurrent retraining with thread-safe locking
+  - Queues pending retrains if data added during active training
+  - Guarantees no data updates are lost
+  - Race-condition-free implementation
+  
+- **User Feedback**
+  - Success/failure notifications shown on next page load
+  - Status messages: "Model automatically retrained with new data! Matches are now up-to-date."
+  - Error messages if retraining fails
+  
+- **Technical Implementation**
+  - Uses Python threading module (daemon threads)
+  - Flask app context properly managed in background threads
+  - Thread-safe with multiple locks (retrain_lock, retrain_pending_lock)
+  - Production-ready for concurrent access
+
 ## Technical Architecture
 
 ### Database Schema
@@ -156,13 +180,12 @@ OrganMatch/
 ## How to Use
 
 ### For End Users
-1. **Add Individual Donor/Recipient**: Use the forms to add one person at a time
-2. **Bulk Upload**: Use CSV files to import many records at once
+1. **Add Individual Donor/Recipient**: Use the forms to add one person at a time (model retrains automatically)
+2. **Bulk Upload**: Use CSV files to import many records at once (model retrains automatically)
 3. **Share Location**: Click "Share Location" button to update GPS coordinates in real-time
 4. **View Distances**: See distances between all donors and recipients
-5. **View Matches**: See all compatibility predictions sorted by score
+5. **View Matches**: See all compatibility predictions sorted by score (always up-to-date with latest data)
 6. **Analyze Model**: Check which features matter most for matching
-7. **Retrain Model**: Update the ML model after adding new data
 
 ### For Developers
 **Run the application:**
@@ -188,7 +211,24 @@ python app.py
 - `POST /api/update_recipient_location/<id>` - Update recipient GPS location
 
 ## Recent Changes
-- **2025-11-13 (Latest)**: Real-Time Location Sharing & Distance Calculator
+- **2025-11-13 (Latest)**: Automatic Model Retraining & Enhanced Login Page
+  - **Automatic Model Retraining**:
+    - Model now automatically retrains in background whenever donors or recipients are added
+    - Non-blocking implementation using Python threading module
+    - Smart queue management prevents concurrent retrains
+    - Debouncing mechanism (3 seconds) batches rapid updates
+    - Race-condition-free with proper thread synchronization
+    - User feedback via flash messages on next page load
+    - Works for both individual additions and bulk CSV uploads
+  - **Enhanced Login Page**:
+    - Beautiful animated gradient background (pink, purple, cyan, teal)
+    - Floating geometric shapes for visual depth
+    - Premium glass-morphism design on login card
+    - Smooth animations and transitions
+    - Modern purple gradient color scheme
+    - Fully responsive for all devices
+
+- **2025-11-13**: Real-Time Location Sharing & Distance Calculator
   - **Location Sharing Features**:
     - Added "Share Location" buttons on Donors and Recipients pages
     - Implemented browser geolocation API integration (location.js)
