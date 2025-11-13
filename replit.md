@@ -77,6 +77,30 @@ OrganMatch is a comprehensive web-based organ donation matching system that uses
 - Model metrics and configuration
 - Manual retrain capability
 
+### 9. Real-Time Location Sharing
+- **Location Update** (`/api/update_donor_location`, `/api/update_recipient_location`)
+  - Secure API endpoints to update donor/recipient GPS coordinates
+  - Uses browser's geolocation API to get current location
+  - Input validation (coordinate ranges, data types, JSON format)
+  - Login required for security
+  
+- **Share Location Buttons**
+  - One-click location sharing on Donors and Recipients pages
+  - Real-time GPS capture from mobile devices or computers
+  - Visual feedback during location capture
+  - Automatic page refresh after successful update
+  
+- **Distance Calculator** (`/distances`)
+  - Shows distances between all donor-recipient pairs
+  - Calculated using geodesic distance (geopy library)
+  - Displays in both kilometers and miles
+  - Color-coded distance categories:
+    - Very Close: < 100 km (Green)
+    - Moderate: 100-500 km (Yellow)
+    - Far: > 500 km (Red)
+  - Summary statistics for distance distribution
+  - Sorted by shortest distance first
+
 ## Technical Architecture
 
 ### Database Schema
@@ -119,7 +143,12 @@ OrganMatch/
 ├── data/
 │   ├── donors_sample.csv      # Sample donor data
 │   └── recipients_sample.csv  # Sample recipient data
+├── static/
+│   └── js/
+│       └── location.js        # GPS location sharing JavaScript
 ├── templates/                  # Jinja2 HTML templates
+│   ├── distances.html         # Distance calculator page
+│   └── ...                    # Other templates
 ├── models/                     # Trained ML models (.joblib)
 └── uploads/                    # CSV upload storage
 ```
@@ -129,9 +158,11 @@ OrganMatch/
 ### For End Users
 1. **Add Individual Donor/Recipient**: Use the forms to add one person at a time
 2. **Bulk Upload**: Use CSV files to import many records at once
-3. **View Matches**: See all compatibility predictions sorted by score
-4. **Analyze Model**: Check which features matter most for matching
-5. **Retrain Model**: Update the ML model after adding new data
+3. **Share Location**: Click "Share Location" button to update GPS coordinates in real-time
+4. **View Distances**: See distances between all donors and recipients
+5. **View Matches**: See all compatibility predictions sorted by score
+6. **Analyze Model**: Check which features matter most for matching
+7. **Retrain Model**: Update the ML model after adding new data
 
 ### For Developers
 **Run the application:**
@@ -143,6 +174,9 @@ python app.py
 - Dashboard: `/dashboard`
 - Add Donor: `/add_donor`
 - Add Recipient: `/add_recipient`
+- View Donors: `/donors`
+- View Recipients: `/recipients`
+- View Distances: `/distances`
 - View Matches: `/matches`
 - Upload CSV: `/upload`
 - Model Evaluation: `/evaluate`
@@ -150,9 +184,32 @@ python app.py
 **API Endpoints:**
 - `POST /api/predict` - Get compatibility for specific pair
 - `POST /api/retrain` - Retrain the ML model
+- `POST /api/update_donor_location/<id>` - Update donor GPS location
+- `POST /api/update_recipient_location/<id>` - Update recipient GPS location
 
 ## Recent Changes
-- **2025-11-13 (Latest)**: Added User Authentication & Location Display
+- **2025-11-13 (Latest)**: Real-Time Location Sharing & Distance Calculator
+  - **Location Sharing Features**:
+    - Added "Share Location" buttons on Donors and Recipients pages
+    - Implemented browser geolocation API integration (location.js)
+    - Created secure API endpoints for updating GPS coordinates
+    - Added comprehensive input validation (JSON format, coordinate ranges, data types)
+    - Real-time location updates with visual feedback
+  - **Distance Calculator**:
+    - New Distances page showing all donor-recipient distances
+    - Geodesic distance calculation using geopy library
+    - Display in both kilometers and miles
+    - Color-coded categories (Very Close, Moderate, Far)
+    - Summary statistics and sorted by shortest distance
+  - **Navigation Updates**:
+    - Added "Distances" link to main navigation
+    - Added "View Distances" buttons on Donors and Recipients pages
+  - **Code Quality Improvements**:
+    - Enhanced error handling with proper validation
+    - Fixed zero-coordinate edge case (changed to `is not None` checks)
+    - Added coordinate range validation (-90 to 90 for latitude, -180 to 180 for longitude)
+
+- **2025-11-13**: Added User Authentication & Location Display
   - Implemented Flask-Login authentication system
   - Created professional login and registration pages
   - Added User model with secure password hashing
