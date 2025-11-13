@@ -3,101 +3,128 @@
 {% block title %}Model Evaluation - OrganMatch{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-12">
-        <h1><i class="fas fa-brain text-purple"></i> ML Model Evaluation</h1>
-        <p class="text-muted">Random Forest model performance and feature importance</p>
-    </div>
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-brain" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i> ML Model Evaluation
+    </h1>
+    <p class="page-subtitle">Random Forest model performance metrics and feature importance analysis</p>
 </div>
 
-<div class="row">
-    <div class="col-md-8 mx-auto">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Feature Importance</h5>
-            </div>
-            <div class="card-body">
-                {% if feature_importance %}
-                    <canvas id="featureChart" height="300"></canvas>
-                    
-                    <div class="mt-4">
-                        <h6>Feature Importance Values:</h6>
-                        <div class="table-responsive">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Feature</th>
-                                        <th>Importance Score</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for feature, score in feature_importance.items() %}
-                                    <tr>
-                                        <td>{{ feature }}</td>
-                                        <td>{{ "%.4f"|format(score) }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-warning">
-                        <i class="fas fa-exclamation-triangle"></i> Model not trained yet. Please train the model first.
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-        
-        <div class="card mt-4">
-            <div class="card-header bg-warning text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-line"></i> ROC Curve</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="rocChart" height="300"></canvas>
-            </div>
-        </div>
-        
-        <div class="card mt-4">
-            <div class="card-header bg-danger text-white">
-                <h5 class="mb-0"><i class="fas fa-table"></i> Confusion Matrix</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="confusionChart" height="300"></canvas>
-            </div>
-        </div>
-        
-        <div class="card mt-4">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Model Information</h5>
-            </div>
-            <div class="card-body">
-                <h6>Algorithm: Random Forest Classifier</h6>
-                <ul>
-                    <li>Number of Trees: 100</li>
-                    <li>Max Depth: 10</li>
-                    <li>Min Samples Split: 5</li>
-                    <li>Min Samples Leaf: 2</li>
-                </ul>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="glass-card mb-4">
+            <h3 class="section-title">
+                <i class="fas fa-chart-bar"></i> Feature Importance
+            </h3>
+            {% if feature_importance %}
+                <canvas id="featureChart" height="150"></canvas>
                 
-                <h6 class="mt-3">Features Used:</h6>
-                <ul>
-                    <li>HLA Match Score (genetic compatibility)</li>
-                    <li>Blood Group Compatibility</li>
-                    <li>Organ Freshness Score</li>
-                    <li>GPS Distance (km)</li>
-                    <li>Age Difference</li>
-                    <li>Organ Size Difference</li>
-                    <li>Donor & Recipient BMI</li>
-                    <li>Medical Risk Scores</li>
-                    <li>Urgency Level</li>
-                </ul>
-                
-                <div class="d-grid gap-2 mt-4">
-                    <button onclick="retrainModel()" class="btn btn-primary">
-                        <i class="fas fa-sync"></i> Retrain Model
+                <div class="mt-4">
+                    <h5 style="color: var(--text-primary); font-weight: 600; margin-bottom: 1rem;">Feature Importance Values:</h5>
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Importance Score</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for feature, score in feature_importance.items() %}
+                                <tr>
+                                    <td><strong>{{ feature }}</strong></td>
+                                    <td>{{ "%.4f"|format(score) }}</td>
+                                    <td>
+                                        {% if score > 0.15 %}
+                                            <span class="badge-success">High</span>
+                                        {% elif score > 0.08 %}
+                                            <span class="badge-warning">Medium</span>
+                                        {% else %}
+                                            <span class="badge-info">Low</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="glass-panel" style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; text-align: center; padding: 3rem;">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3" style="color: #f59e0b;"></i>
+                    <h5>Model Not Trained Yet</h5>
+                    <p class="text-muted">Please train the model first to see feature importance.</p>
+                    <button onclick="retrainModel()" class="btn btn-gradient mt-3">
+                        <i class="fas fa-sync"></i> Train Model Now
                     </button>
                 </div>
+            {% endif %}
+        </div>
+        
+        <div class="glass-card">
+            <h3 class="section-title">
+                <i class="fas fa-cog"></i> Model Configuration
+            </h3>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="stat-card primary">
+                        <div class="stat-label">Algorithm</div>
+                        <div class="stat-number" style="font-size: 1.5rem;">Random Forest</div>
+                        <p class="text-muted mb-0 mt-2">Ensemble learning method for classification</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card success">
+                        <div class="stat-label">Number of Trees</div>
+                        <div class="stat-number">100</div>
+                        <p class="text-muted mb-0 mt-2">Decision trees in the forest</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card warning">
+                        <div class="stat-label">Max Depth</div>
+                        <div class="stat-number">10</div>
+                        <p class="text-muted mb-0 mt-2">Maximum tree depth level</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card teal">
+                        <div class="stat-label">Min Samples Split</div>
+                        <div class="stat-number">5</div>
+                        <p class="text-muted mb-0 mt-2">Minimum samples to split a node</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4" style="border-top: 1px solid var(--border-color);">
+                <h5 style="color: var(--text-primary); font-weight: 600; margin-bottom: 1rem;">Features Used for Prediction:</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul style="list-style: none; padding: 0;">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>HLA Match Score</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Blood Group Compatibility</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Organ Freshness Score</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>GPS Distance (km)</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Age Difference</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul style="list-style: none; padding: 0;">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Organ Size Difference</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Donor & Recipient BMI</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Medical Risk Scores</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Urgency Level</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-button-group mt-4">
+                <button onclick="retrainModel()" class="btn btn-gradient btn-lg">
+                    <i class="fas fa-sync"></i> Retrain Model with Current Data
+                </button>
             </div>
         </div>
     </div>
@@ -118,105 +145,91 @@ new Chart(ctx, {
         datasets: [{
             label: 'Feature Importance',
             data: importance,
-            backgroundColor: '#2563eb',
-            borderColor: '#1e40af',
-            borderWidth: 1
+            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+            borderColor: '#667eea',
+            borderWidth: 2,
+            borderRadius: 8
         }]
     },
     options: {
         responsive: true,
-        indexAxis: 'y',
+        maintainAspectRatio: true,
         plugins: {
             legend: {
                 display: false
             }
         },
         scales: {
-            x: {
+            y: {
                 beginAtZero: true,
                 title: {
                     display: true,
-                    text: 'Importance Score'
+                    text: 'Importance Score',
+                    font: {
+                        family: "'Segoe UI', sans-serif",
+                        size: 13
+                    }
+                },
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Features',
+                    font: {
+                        family: "'Segoe UI', sans-serif",
+                        size: 13
+                    }
+                },
+                grid: {
+                    display: false
                 }
             }
         }
     }
 });
 
-fetch('/api/evaluate')
-    .then(response => response.json())
-    .then(data => {
-        if (data.roc_curve) {
-            const rocCtx = document.getElementById('rocChart').getContext('2d');
-            new Chart(rocCtx, {
-                type: 'line',
-                data: {
-                    datasets: [{
-                        label: `ROC Curve (AUC = ${data.roc_curve.auc_score.toFixed(3)})`,
-                        data: data.roc_curve.fpr.map((x, i) => ({x: x, y: data.roc_curve.tpr[i]})),
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        fill: true,
-                        tension: 0
-                    }, {
-                        label: 'Random Classifier',
-                        data: [{x: 0, y: 0}, {x: 1, y: 1}],
-                        borderColor: '#6b7280',
-                        borderDash: [5, 5],
-                        fill: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        x: {
-                            type: 'linear',
-                            title: { display: true, text: 'False Positive Rate' },
-                            min: 0, max: 1
-                        },
-                        y: {
-                            type: 'linear',
-                            title: { display: true, text: 'True Positive Rate' },
-                            min: 0, max: 1
-                        }
-                    }
-                }
-            });
-        }
-        
-        if (data.confusion_matrix) {
-            const cm = data.confusion_matrix;
-            const confusionCtx = document.getElementById('confusionChart').getContext('2d');
-            new Chart(confusionCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['True Negative', 'False Positive', 'False Negative', 'True Positive'],
-                    datasets: [{
-                        label: 'Count',
-                        data: [cm[0][0], cm[0][1], cm[1][0], cm[1][1]],
-                        backgroundColor: ['#10b981', '#ef4444', '#ef4444', '#10b981']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: { beginAtZero: true, title: { display: true, text: 'Count' } }
-                    }
-                }
-            });
-        }
-    })
-    .catch(error => console.error('Error loading evaluation metrics:', error));
-
 function retrainModel() {
     if (confirm('This will retrain the ML model with current data. Continue?')) {
+        const button = event.target;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Retraining...';
+        
         fetch('/api/retrain', { method: 'POST' })
             .then(response => response.json())
             .then(data => {
                 alert(data.message || data.error);
                 location.reload();
             })
-            .catch(error => alert('Error: ' + error));
+            .catch(error => {
+                alert('Error: ' + error);
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-sync"></i> Retrain Model with Current Data';
+            });
+    }
+}
+</script>
+{% else %}
+<script>
+function retrainModel() {
+    if (confirm('This will train the ML model with current data. Continue?')) {
+        const button = event.target;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Training...';
+        
+        fetch('/api/retrain', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || data.error);
+                location.reload();
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-sync"></i> Train Model Now';
+            });
     }
 }
 </script>

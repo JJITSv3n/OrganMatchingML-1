@@ -211,22 +211,41 @@ python app.py
 - `POST /api/update_recipient_location/<id>` - Update recipient GPS location
 
 ## Recent Changes
-- **2025-11-13 (Latest)**: Automatic Model Retraining & Enhanced Login Page
-  - **Automatic Model Retraining**:
+- **2025-11-13 (Latest)**: Complete UI/UX Redesign with Professional Design System
+  - **Comprehensive Design System**:
+    - Created centralized `static/css/theme.css` with design tokens and reusable utility classes
+    - Purple gradient theme (#667eea → #764ba2) across all pages for brand consistency
+    - Glassmorphism effects with blur and transparency on all cards and panels
+    - Professional component library: glass-card, stat-card, table-modern, badge variants, button styles
+    - Smooth animations and transitions (0.3s ease-out) throughout the application
+    - Responsive design optimized for mobile, tablet, and desktop
+  
+  - **Redesigned Pages** (All 11 templates):
+    - **Login & Register**: Two-column layout with medical background, informative left panel, clean form on right
+    - **Base Template**: Modern gradient navbar with active link indicators, professional footer with social links
+    - **Dashboard**: Glass cards with gradient stat tiles, animated charts, modern action buttons
+    - **Add Donor/Recipient Forms**: Sectioned forms with gradient icons, organized field groups, modern checkboxes
+    - **Donors/Recipients Lists**: Professional tables with gradient headers, hover effects, badge labels
+    - **Matches Page**: Enhanced compatibility display with colored badges and legend cards
+    - **Distances Page**: GPS distance calculator with color-coded status badges and summary statistics
+    - **Upload Page**: Clean file upload interface with format requirements panel
+    - **Evaluate Page**: ML model configuration display with feature importance visualization
+  
+  - **Design Features**:
+    - Consistent color palette: Purple gradient (primary), Teal accent, Green (success), Orange (warning), Red (danger)
+    - Typography: Segoe UI with clear hierarchy (page titles, section titles, labels)
+    - Cards: Glass morphism with backdrop blur, rounded corners (16-24px), subtle shadows
+    - Buttons: Three variants (gradient, outline-gradient, ghost) with hover animations
+    - Tables: Gradient headers, zebra striping, hover lift effect
+    - Badges: Gradient pill-shaped tags for status and categories
+    - Forms: Gradient input icons, smooth focus states, clear validation
+    - Icons: Font Awesome icons throughout with consistent sizing and colors
+  
+  - **Previous (Automatic Model Retraining)**:
     - Model now automatically retrains in background whenever donors or recipients are added
     - Non-blocking implementation using Python threading module
     - Smart queue management prevents concurrent retrains
-    - Debouncing mechanism (3 seconds) batches rapid updates
-    - Race-condition-free with proper thread synchronization
-    - User feedback via flash messages on next page load
     - Works for both individual additions and bulk CSV uploads
-  - **Enhanced Login Page**:
-    - Beautiful animated gradient background (pink, purple, cyan, teal)
-    - Floating geometric shapes for visual depth
-    - Premium glass-morphism design on login card
-    - Smooth animations and transitions
-    - Modern purple gradient color scheme
-    - Fully responsive for all devices
 
 - **2025-11-13**: Real-Time Location Sharing & Distance Calculator
   - **Location Sharing Features**:

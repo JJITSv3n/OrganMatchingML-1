@@ -3,30 +3,49 @@
 {% block title %}Add Recipient - OrganMatch{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-8 mx-auto">
-        <div class="card">
-            <div class="card-header bg-success text-white">
-                <h4 class="mb-0"><i class="fas fa-user-injured"></i> Add New Recipient</h4>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('add_recipient') }}">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="name" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Age</label>
-                            <input type="number" class="form-control" name="age" min="0" max="120">
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-user-injured" style="background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i> Add New Recipient
+            </h1>
+            <p class="page-subtitle">Register a new organ recipient in the system</p>
+        </div>
+
+        <div class="glass-card">
+            <form method="POST" action="{{ url_for('add_recipient') }}">
+                <h3 class="section-title">
+                    <i class="fas fa-user"></i> Basic Information
+                </h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" name="name" placeholder="Enter full name" required>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Blood Group</label>
+                    <div class="col-md-6">
+                        <label class="form-label">Age</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                            <input type="number" class="form-control" name="age" min="0" max="120" placeholder="Age in years">
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">
+                    <i class="fas fa-heartbeat"></i> Medical Information
+                </h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Blood Group</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-tint"></i></span>
                             <select class="form-select" name="blood_group">
-                                <option value="">Select...</option>
+                                <option value="">Select blood group...</option>
                                 <option value="O+">O+</option>
                                 <option value="O-">O-</option>
                                 <option value="A+">A+</option>
@@ -37,10 +56,13 @@
                                 <option value="AB-">AB-</option>
                             </select>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Organ Needed <span class="text-danger">*</span></label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Organ Needed <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-heart"></i></span>
                             <select class="form-select" name="organ_needed" required>
-                                <option value="">Select...</option>
+                                <option value="">Select organ needed...</option>
                                 <option value="Heart">Heart</option>
                                 <option value="Kidney">Kidney</option>
                                 <option value="Liver">Liver</option>
@@ -49,70 +71,104 @@
                             </select>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">BMI (kg/m²)</label>
-                            <input type="number" class="form-control" name="bmi" step="0.1" min="0">
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">BMI (kg/m²)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-weight"></i></span>
+                            <input type="number" class="form-control" name="bmi" step="0.1" min="0" placeholder="Body Mass Index">
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">HLA Typing (comma-separated)</label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">HLA Typing</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-dna"></i></span>
                             <input type="text" class="form-control" name="hla_typing" placeholder="A1,B8,DR3">
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Latitude</label>
-                            <input type="number" class="form-control" name="latitude" step="0.0001">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Longitude</label>
-                            <input type="number" class="form-control" name="longitude" step="0.0001">
+                </div>
+                
+                <h3 class="section-title">
+                    <i class="fas fa-map-marker-alt"></i> Location Information
+                </h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Latitude</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                            <input type="number" class="form-control" name="latitude" step="0.0001" placeholder="e.g., 40.7128">
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Organ Size Needed (grams/ml)</label>
-                            <input type="number" class="form-control" name="organ_size_needed" step="1" min="0">
+                    <div class="col-md-6">
+                        <label class="form-label">Longitude</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                            <input type="number" class="form-control" name="longitude" step="0.0001" placeholder="e.g., -74.0060">
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Urgency Level <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">
+                    <i class="fas fa-exclamation-triangle"></i> Urgency & Requirements
+                </h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Organ Size Needed (grams/ml)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-ruler"></i></span>
+                            <input type="number" class="form-control" name="organ_size_needed" step="1" min="0" placeholder="Required size in grams or ml">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Urgency Level <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-exclamation-circle"></i></span>
                             <select class="form-select" name="urgency_level" required>
-                                <option value="1">Level 1 - Low</option>
-                                <option value="2">Level 2 - Medium</option>
-                                <option value="3" selected>Level 3 - High</option>
-                                <option value="4">Level 4 - Critical</option>
+                                <option value="1">Level 1 - Low Priority</option>
+                                <option value="2">Level 2 - Medium Priority</option>
+                                <option value="3" selected>Level 3 - High Priority</option>
+                                <option value="4">Level 4 - Critical/Emergency</option>
                             </select>
                         </div>
                     </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="diabetes" value="1" id="diabetes">
-                                <label class="form-check-label" for="diabetes">Diabetes</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="hypertension" value="1" id="hypertension">
-                                <label class="form-check-label" for="hypertension">Hypertension</label>
-                            </div>
+                </div>
+                
+                <h3 class="section-title">
+                    <i class="fas fa-notes-medical"></i> Medical Conditions
+                </h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="form-check" style="padding: 15px; background: rgba(16, 185, 129, 0.05); border-radius: 10px;">
+                            <input class="form-check-input" type="checkbox" name="diabetes" value="1" id="diabetes">
+                            <label class="form-check-label fw-semibold" for="diabetes">
+                                <i class="fas fa-syringe text-danger"></i> Diabetes
+                            </label>
                         </div>
                     </div>
-                    
-                    <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-success btn-lg">
-                            <i class="fas fa-save"></i> Add Recipient
-                        </button>
-                        <a href="{{ url_for('recipients') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Back to Recipients
-                        </a>
+                    <div class="col-md-6">
+                        <div class="form-check" style="padding: 15px; background: rgba(16, 185, 129, 0.05); border-radius: 10px;">
+                            <input class="form-check-input" type="checkbox" name="hypertension" value="1" id="hypertension">
+                            <label class="form-check-label fw-semibold" for="hypertension">
+                                <i class="fas fa-heartbeat text-warning"></i> Hypertension
+                            </label>
+                        </div>
                     </div>
-                </form>
-            </div>
+                </div>
+                
+                <div class="action-button-group mt-4">
+                    <button type="submit" class="btn btn-gradient btn-lg" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fas fa-save"></i> Add Recipient
+                    </button>
+                    <a href="{{ url_for('recipients') }}" class="btn btn-outline-gradient btn-lg">
+                        <i class="fas fa-arrow-left"></i> Back to Recipients
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

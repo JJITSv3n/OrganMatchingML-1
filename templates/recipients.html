@@ -3,83 +3,93 @@
 {% block title %}Recipients - OrganMatch{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-6">
-        <h1><i class="fas fa-user-injured text-success"></i> Recipients</h1>
-        <p class="text-muted">Manage organ recipients</p>
-    </div>
-    <div class="col-md-6 text-end">
-        <a href="{{ url_for('distances') }}" class="btn btn-info me-2">
-            <i class="fas fa-route"></i> View Distances
-        </a>
-        <a href="{{ url_for('add_recipient') }}" class="btn btn-success">
-            <i class="fas fa-plus"></i> Add Recipient
-        </a>
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="page-title">
+                <i class="fas fa-user-injured" style="background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i> Organ Recipients
+            </h1>
+            <p class="page-subtitle">Manage and track organ recipient information</p>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <div class="action-button-group" style="justify-content: flex-end;">
+                <a href="{{ url_for('distances') }}" class="btn btn-outline-gradient">
+                    <i class="fas fa-route"></i> View Distances
+                </a>
+                <a href="{{ url_for('add_recipient') }}" class="btn btn-gradient" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fas fa-plus"></i> Add Recipient
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Age</th>
-                        <th>Blood Group</th>
-                        <th>Organ Needed</th>
-                        <th>BMI</th>
-                        <th>HLA Typing</th>
-                        <th>Location</th>
-                        <th>Urgency</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for recipient in recipients %}
-                    <tr>
-                        <td>{{ recipient.id }}</td>
-                        <td>{{ recipient.name }}</td>
-                        <td>{{ recipient.age or 'N/A' }}</td>
-                        <td><span class="badge bg-danger">{{ recipient.blood_group or 'N/A' }}</span></td>
-                        <td><span class="badge bg-success">{{ recipient.organ_needed }}</span></td>
-                        <td>{{ recipient.bmi or 'N/A' }}</td>
-                        <td>{{ recipient.hla_typing or 'N/A' }}</td>
-                        <td>
-                            {% if recipient.latitude and recipient.longitude %}
-                                <i class="fas fa-map-marker-alt text-danger"></i> {{ "%.2f"|format(recipient.latitude) }}, {{ "%.2f"|format(recipient.longitude) }}
-                            {% else %}
-                                N/A
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if recipient.urgency_level >= 3 %}
-                                <span class="badge bg-danger">Level {{ recipient.urgency_level }}</span>
-                            {% else %}
-                                <span class="badge bg-warning">Level {{ recipient.urgency_level }}</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <button 
-                                id="location-btn-recipient-{{ recipient.id }}"
-                                class="btn btn-sm btn-outline-success" 
-                                onclick="shareLocation('recipient', {{ recipient.id }})"
-                                title="Share current location">
-                                <i class="fas fa-map-marker-alt"></i> Share Location
-                            </button>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="10" class="text-center text-muted">
-                            No recipients found. <a href="{{ url_for('add_recipient') }}">Add one now</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Blood Group</th>
+                    <th>Organ Needed</th>
+                    <th>BMI</th>
+                    <th>HLA Typing</th>
+                    <th>Location</th>
+                    <th>Urgency</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recipient in recipients %}
+                <tr>
+                    <td><strong>#{{ recipient.id }}</strong></td>
+                    <td><strong>{{ recipient.name }}</strong></td>
+                    <td>{{ recipient.age or 'N/A' }}</td>
+                    <td><span class="badge-danger">{{ recipient.blood_group or 'N/A' }}</span></td>
+                    <td><span class="badge-success">{{ recipient.organ_needed }}</span></td>
+                    <td>{{ recipient.bmi or 'N/A' }}</td>
+                    <td class="text-truncate" style="max-width: 150px;">{{ recipient.hla_typing or 'N/A' }}</td>
+                    <td>
+                        {% if recipient.latitude and recipient.longitude %}
+                            <i class="fas fa-map-marker-alt text-success"></i> {{ "%.2f"|format(recipient.latitude) }}, {{ "%.2f"|format(recipient.longitude) }}
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if recipient.urgency_level == 4 %}
+                            <span class="badge-danger">Critical (4)</span>
+                        {% elif recipient.urgency_level == 3 %}
+                            <span class="badge-warning">High (3)</span>
+                        {% elif recipient.urgency_level == 2 %}
+                            <span class="badge-info">Medium (2)</span>
+                        {% else %}
+                            <span class="badge-success">Low (1)</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button 
+                            id="location-btn-recipient-{{ recipient.id }}"
+                            class="btn btn-sm btn-ghost" 
+                            onclick="shareLocation('recipient', {{ recipient.id }})"
+                            title="Share current location">
+                            <i class="fas fa-map-marker-alt"></i> Share
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
+                        <h5>No recipients found</h5>
+                        <p><a href="{{ url_for('add_recipient') }}" class="btn btn-gradient mt-2" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-plus"></i> Add your first recipient</a></p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
