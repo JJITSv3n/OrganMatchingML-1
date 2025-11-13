@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
 from werkzeug.utils import secure_filename
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from urllib.parse import urlparse
 import os
 import pandas as pd
 from models import db, Donor, Recipient, User
@@ -120,7 +121,13 @@ def login():
             login_user(user)
             flash(f'Welcome back, {username}!', 'success')
             next_page = request.args.get('next')
-            return redirect(next_page if next_page else url_for('dashboard'))
+            if next_page:
+                parsed = urlparse(next_page)
+                if parsed.scheme or parsed.netloc:
+                    next_page = url_for('dashboard')
+            else:
+                next_page = url_for('dashboard')
+            return redirect(next_page)
         else:
             flash('Invalid username or password', 'error')
     
