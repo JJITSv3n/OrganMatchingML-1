@@ -9,6 +9,8 @@ from ml.train_model import train_model, load_model, get_feature_importance, get_
 from ml.predict_model import predict_compatibility, get_best_matches
 from sqlalchemy import func
 import warnings
+import threading
+import time
 warnings.filterwarnings('ignore')
 
 app = Flask(__name__)
@@ -31,8 +33,110 @@ def load_user(user_id):
 
 ALLOWED_EXTENSIONS = {'csv'}
 
+retrain_lock = threading.Lock()
+retrain_pending_lock = threading.Lock()
+retrain_in_progress = False
+retrain_pending = False
+retrain_timer = None
+retrain_status = {'success': None, 'message': None, 'timestamp': None}
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def background_retrain():
+    """
+    Background task to retrain the model.
+    Runs in a separate thread to avoid blocking web requests.
+    """
+    global retrain_in_progress, retrain_status, retrain_pending, retrain_pending_lock
+    
+    with app.app_context():
+        try:
+            print("\n🔄 Auto-retraining model with updated data...")
+            
+            donors = Donor.query.all()
+            recipients = Recipient.query.all()
+            
+            if not donors or not recipients:
+                print("⚠️ Cannot retrain: Need both donors and recipients in database")
+                retrain_status = {
+                    'success': False,
+                    'message': 'Cannot retrain: Need both donors and recipients in database',
+                    'timestamp': time.time()
+                }
+                return
+            
+            donors_df = pd.DataFrame([d.to_dict() for d in donors])
+            recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+            
+            train_model(donors_df, recipients_df)
+            
+            print("✅ Model retrained successfully with latest data!")
+            retrain_status = {
+                'success': True,
+                'message': 'Model automatically retrained with new data! Matches are now up-to-date.',
+                'timestamp': time.time()
+            }
+            
+        except Exception as e:
+            print(f"❌ Error during auto-retraining: {str(e)}")
+            retrain_status = {
+                'success': False,
+                'message': f'Model retraining failed: {str(e)}',
+                'timestamp': time.time()
+            }
+        finally:
+            retrain_in_progress = False
+            
+            should_retrain_again = False
+            with retrain_pending_lock:
+                if retrain_pending:
+                    retrain_pending = False
+                    should_retrain_again = True
+            
+            retrain_lock.release()
+            
+            if should_retrain_again:
+                print("🔄 Pending retrain detected, scheduling another round...")
+                auto_retrain_model()
+
+def auto_retrain_model():
+    """
+    Trigger automatic model retraining in the background with debouncing.
+    This function returns immediately and doesn't block the web request.
+    """
+    global retrain_lock, retrain_in_progress, retrain_timer, retrain_pending, retrain_pending_lock
+    
+    if retrain_in_progress or retrain_lock.locked():
+        print("⏳ Retraining already in progress, marking for retry...")
+        with retrain_pending_lock:
+            retrain_pending = True
+        return True
+    
+    if retrain_timer is not None:
+        retrain_timer.cancel()
+    
+    def start_retrain():
+        global retrain_in_progress
+        
+        if retrain_lock.acquire(blocking=False):
+            try:
+                retrain_in_progress = True
+                thread = threading.Thread(target=background_retrain)
+                thread.daemon = True
+                thread.start()
+            except Exception as e:
+                print(f"Failed to start retraining thread: {str(e)}")
+                retrain_in_progress = False
+                retrain_lock.release()
+        else:
+            print("⏳ Could not acquire lock, retraining already in progress")
+    
+    retrain_timer = threading.Timer(3.0, start_retrain)
+    retrain_timer.daemon = True
+    retrain_timer.start()
+    
+    return True
 
 def load_sample_data():
     print("📥 Loading sample data into database...")
@@ -100,6 +204,24 @@ def train_initial_model():
     recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
     
     train_model(donors_df, recipients_df)
+
+@app.before_request
+def check_retrain_status():
+    """
+    Check for completed retraining and flash the status to the user.
+    This runs before each request to show background task results.
+    """
+    global retrain_status
+    
+    if current_user.is_authenticated and not request.path.startswith('/static') and not request.path.startswith('/api'):
+        if retrain_status['success'] is not None and retrain_status['timestamp'] is not None:
+            if time.time() - retrain_status['timestamp'] < 30:
+                if retrain_status['success']:
+                    flash(retrain_status['message'], 'info')
+                else:
+                    flash(retrain_status['message'], 'warning')
+                
+                retrain_status = {'success': None, 'message': None, 'timestamp': None}
 
 @app.route('/')
 def index():
@@ -216,7 +338,11 @@ def add_donor():
             )
             db.session.add(donor)
             db.session.commit()
+            
             flash(f'Donor {donor.name} added successfully!', 'success')
+            
+            auto_retrain_model()
+            
             return redirect(url_for('donors'))
         except Exception as e:
             flash(f'Error adding donor: {str(e)}', 'error')
@@ -244,7 +370,11 @@ def add_recipient():
             )
             db.session.add(recipient)
             db.session.commit()
+            
             flash(f'Recipient {recipient.name} added successfully!', 'success')
+            
+            auto_retrain_model()
+            
             return redirect(url_for('recipients'))
         except Exception as e:
             flash(f'Error adding recipient: {str(e)}', 'error')
@@ -328,6 +458,9 @@ def upload():
         
         for msg in messages:
             flash(msg, 'success' if 'Successfully' in msg else 'error')
+        
+        if any('Successfully' in msg for msg in messages):
+            auto_retrain_model()
         
         return redirect(url_for('upload'))
     
