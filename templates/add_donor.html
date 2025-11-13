@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Add Donor - OrganMatch{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-hand-holding-heart"></i> Add New Donor</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_donor') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" name="age" min="0" max="120">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Blood Group</label>
+                            <select class="form-select" name="blood_group">
+                                <option value="">Select...</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Organ Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="organ_type" required>
+                                <option value="">Select...</option>
+                                <option value="Heart">Heart</option>
+                                <option value="Kidney">Kidney</option>
+                                <option value="Liver">Liver</option>
+                                <option value="Lung">Lung</option>
+                                <option value="Pancreas">Pancreas</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">BMI (kg/m²)</label>
+                            <input type="number" class="form-control" name="bmi" step="0.1" min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">HLA Typing (comma-separated)</label>
+                            <input type="text" class="form-control" name="hla_typing" placeholder="A1,B8,DR3">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" class="form-control" name="latitude" step="0.0001">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" class="form-control" name="longitude" step="0.0001">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Organ Storage Hours</label>
+                            <input type="number" class="form-control" name="organ_storage_hours" step="0.1" min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Organ Size (grams/ml)</label>
+                            <input type="number" class="form-control" name="organ_size" step="1" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="diabetes" value="1" id="diabetes">
+                                <label class="form-check-label" for="diabetes">Diabetes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="hypertension" value="1" id="hypertension">
+                                <label class="form-check-label" for="hypertension">Hypertension</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="smoking" value="1" id="smoking">
+                                <label class="form-check-label" for="smoking">Smoking</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="alcohol" value="1" id="alcohol">
+                                <label class="form-check-label" for="alcohol">Alcohol</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Add Donor
+                        </button>
+                        <a href="{{ url_for('donors') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Donors
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

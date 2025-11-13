@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CSV - OrganMatch{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="fas fa-upload text-info"></i> Bulk Upload</h1>
+        <p class="text-muted">Upload CSV files for donors and recipients</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-hand-holding-heart text-primary"></i> Donors CSV File</label>
+                        <input type="file" class="form-control" name="donor_file" accept=".csv">
+                        <div class="form-text">Upload a CSV file containing donor information</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-user-injured text-success"></i> Recipients CSV File</label>
+                        <input type="file" class="form-control" name="recipient_file" accept=".csv">
+                        <div class="form-text">Upload a CSV file containing recipient information</div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> CSV Format Requirements:</h6>
+                        <p class="mb-2"><strong>Donors CSV Columns:</strong></p>
+                        <code class="d-block mb-2">name, age, blood_group, organ_type, bmi, hla_typing, latitude, longitude, organ_storage_hours, organ_size, diabetes, hypertension, smoking, alcohol</code>
+                        
+                        <p class="mb-2 mt-3"><strong>Recipients CSV Columns:</strong></p>
+                        <code class="d-block">name, age, blood_group, organ_needed, bmi, hla_typing, latitude, longitude, organ_size_needed, diabetes, hypertension, urgency_level</code>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-upload"></i> Upload Files
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-download"></i> Sample CSV Templates</h5>
+            </div>
+            <div class="card-body">
+                <p>Download sample CSV files to see the expected format:</p>
+                <div class="d-grid gap-2">
+                    <a href="/data/donors_sample.csv" class="btn btn-outline-primary" download>
+                        <i class="fas fa-download"></i> Download Donors Sample CSV
+                    </a>
+                    <a href="/data/recipients_sample.csv" class="btn btn-outline-success" download>
+                        <i class="fas fa-download"></i> Download Recipients Sample CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

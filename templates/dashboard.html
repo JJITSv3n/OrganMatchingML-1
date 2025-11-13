@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - OrganMatch{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-4">
+            <i class="fas fa-chart-line text-primary"></i> Dashboard
+        </h1>
+        <p class="text-muted">Overview of organ donation matching system</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2">Total Donors</h6>
+                    <h2 class="mb-0">{{ donor_count }}</h2>
+                </div>
+                <div>
+                    <i class="fas fa-hand-holding-heart fa-3x text-primary opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card" style="border-left-color: #10b981;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2">Total Recipients</h6>
+                    <h2 class="mb-0">{{ recipient_count }}</h2>
+                </div>
+                <div>
+                    <i class="fas fa-user-injured fa-3x text-success opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card" style="border-left-color: #f59e0b;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2">Possible Matches</h6>
+                    <h2 class="mb-0">{{ donor_count * recipient_count }}</h2>
+                </div>
+                <div>
+                    <i class="fas fa-link fa-3x text-warning opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-chart-pie text-primary"></i> Organ Distribution
+                </h5>
+                <canvas id="organChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-tasks text-success"></i> Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('add_donor') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Donor
+                    </a>
+                    <a href="{{ url_for('add_recipient') }}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Add New Recipient
+                    </a>
+                    <a href="{{ url_for('upload') }}" class="btn btn-info text-white">
+                        <i class="fas fa-upload"></i> Bulk Upload CSV
+                    </a>
+                    <a href="{{ url_for('matches') }}" class="btn btn-warning text-white">
+                        <i class="fas fa-link"></i> View All Matches
+                    </a>
+                    <button onclick="retrainModel()" class="btn btn-secondary">
+                        <i class="fas fa-sync"></i> Retrain ML Model
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Donors</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Organ</th>
+                                <th>Blood Group</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for donor in recent_donors %}
+                            <tr>
+                                <td>{{ donor.name }}</td>
+                                <td>{{ donor.organ_type }}</td>
+                                <td>{{ donor.blood_group or 'N/A' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No donors yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Recipients</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Organ Needed</th>
+                                <th>Blood Group</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for recipient in recent_recipients %}
+                            <tr>
+                                <td>{{ recipient.name }}</td>
+                                <td>{{ recipient.organ_needed }}</td>
+                                <td>{{ recipient.blood_group or 'N/A' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No recipients yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const organData = {{ organ_distribution | tojson }};
+const labels = Object.keys(organData);
+const data = Object.values(organData);
+
+const ctx = document.getElementById('organChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: data,
+            backgroundColor: [
+                '#2563eb',
+                '#10b981',
+                '#f59e0b',
+                '#ef4444',
+                '#8b5cf6',
+                '#ec4899'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+function retrainModel() {
+    if (confirm('This will retrain the ML model with current data. Continue?')) {
+        fetch('/api/retrain', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || data.error);
+                location.reload();
+            })
+            .catch(error => alert('Error: ' + error));
+    }
+}
+</script>
+{% endblock %}

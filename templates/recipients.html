@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Recipients - OrganMatch{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-user-injured text-success"></i> Recipients</h1>
+        <p class="text-muted">Manage organ recipients</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('add_recipient') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add Recipient
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Blood Group</th>
+                        <th>Organ Needed</th>
+                        <th>BMI</th>
+                        <th>HLA Typing</th>
+                        <th>Urgency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recipient in recipients %}
+                    <tr>
+                        <td>{{ recipient.id }}</td>
+                        <td>{{ recipient.name }}</td>
+                        <td>{{ recipient.age or 'N/A' }}</td>
+                        <td><span class="badge bg-danger">{{ recipient.blood_group or 'N/A' }}</span></td>
+                        <td><span class="badge bg-success">{{ recipient.organ_needed }}</span></td>
+                        <td>{{ recipient.bmi or 'N/A' }}</td>
+                        <td>{{ recipient.hla_typing or 'N/A' }}</td>
+                        <td>
+                            {% if recipient.urgency_level >= 3 %}
+                                <span class="badge bg-danger">Level {{ recipient.urgency_level }}</span>
+                            {% else %}
+                                <span class="badge bg-warning">Level {{ recipient.urgency_level }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No recipients found. <a href="{{ url_for('add_recipient') }}">Add one now</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

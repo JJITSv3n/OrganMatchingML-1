@@ -1,0 +1,344 @@
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
+from werkzeug.utils import secure_filename
+import os
+import pandas as pd
+from models import db, Donor, Recipient
+from ml.train_model import train_model, load_model, get_feature_importance
+from ml.predict_model import predict_compatibility, get_best_matches
+import warnings
+warnings.filterwarnings('ignore')
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///organmatch.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['UPLOAD_FOLDER'] = 'uploads'
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+
+db.init_app(app)
+
+ALLOWED_EXTENSIONS = {'csv'}
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def load_sample_data():
+    print("📥 Loading sample data into database...")
+    
+    donors_csv = pd.read_csv('data/donors_sample.csv')
+    recipients_csv = pd.read_csv('data/recipients_sample.csv')
+    
+    for _, row in donors_csv.iterrows():
+        donor = Donor(
+            id=row['id'],
+            name=row['name'],
+            age=row.get('age'),
+            blood_group=row.get('blood_group'),
+            organ_type=row['organ_type'],
+            bmi=row.get('bmi'),
+            hla_typing=row.get('hla_typing'),
+            latitude=row.get('latitude'),
+            longitude=row.get('longitude'),
+            organ_storage_hours=row.get('organ_storage_hours'),
+            organ_size=row.get('organ_size'),
+            diabetes=row.get('diabetes', 0),
+            hypertension=row.get('hypertension', 0),
+            smoking=row.get('smoking', 0),
+            alcohol=row.get('alcohol', 0)
+        )
+        db.session.merge(donor)
+    
+    for _, row in recipients_csv.iterrows():
+        recipient = Recipient(
+            id=row['id'],
+            name=row['name'],
+            age=row.get('age'),
+            blood_group=row.get('blood_group'),
+            organ_needed=row['organ_needed'],
+            bmi=row.get('bmi'),
+            hla_typing=row.get('hla_typing'),
+            latitude=row.get('latitude'),
+            longitude=row.get('longitude'),
+            organ_size_needed=row.get('organ_size_needed'),
+            diabetes=row.get('diabetes', 0),
+            hypertension=row.get('hypertension', 0),
+            urgency_level=row.get('urgency_level', 1)
+        )
+        db.session.merge(recipient)
+    
+    db.session.commit()
+    print(f"✅ Loaded {len(donors_csv)} donors and {len(recipients_csv)} recipients")
+
+def train_initial_model():
+    if os.path.exists('models/random_forest.joblib'):
+        print("✅ Model already exists, skipping initial training")
+        return
+    
+    print("🎯 Training initial model with sample data...")
+    donors = Donor.query.all()
+    recipients = Recipient.query.all()
+    
+    if not donors or not recipients:
+        print("⚠️ No data found. Loading sample data first...")
+        load_sample_data()
+        donors = Donor.query.all()
+        recipients = Recipient.query.all()
+    
+    donors_df = pd.DataFrame([d.to_dict() for d in donors])
+    recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+    
+    train_model(donors_df, recipients_df)
+
+@app.route('/')
+def index():
+    return redirect(url_for('dashboard'))
+
+@app.route('/dashboard')
+def dashboard():
+    donor_count = Donor.query.count()
+    recipient_count = Recipient.query.count()
+    
+    donors = Donor.query.all()
+    recipients = Recipient.query.all()
+    
+    organ_distribution = {}
+    for donor in donors:
+        organ_distribution[donor.organ_type] = organ_distribution.get(donor.organ_type, 0) + 1
+    
+    recent_donors = Donor.query.order_by(Donor.created_at.desc()).limit(5).all()
+    recent_recipients = Recipient.query.order_by(Recipient.created_at.desc()).limit(5).all()
+    
+    return render_template('dashboard.html',
+                         donor_count=donor_count,
+                         recipient_count=recipient_count,
+                         organ_distribution=organ_distribution,
+                         recent_donors=recent_donors,
+                         recent_recipients=recent_recipients)
+
+@app.route('/add_donor', methods=['GET', 'POST'])
+def add_donor():
+    if request.method == 'POST':
+        try:
+            donor = Donor(
+                name=request.form['name'],
+                age=int(request.form['age']) if request.form.get('age') else None,
+                blood_group=request.form.get('blood_group'),
+                organ_type=request.form['organ_type'],
+                bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
+                hla_typing=request.form.get('hla_typing'),
+                latitude=float(request.form['latitude']) if request.form.get('latitude') else None,
+                longitude=float(request.form['longitude']) if request.form.get('longitude') else None,
+                organ_storage_hours=float(request.form['organ_storage_hours']) if request.form.get('organ_storage_hours') else None,
+                organ_size=float(request.form['organ_size']) if request.form.get('organ_size') else None,
+                diabetes=int(request.form.get('diabetes', 0)),
+                hypertension=int(request.form.get('hypertension', 0)),
+                smoking=int(request.form.get('smoking', 0)),
+                alcohol=int(request.form.get('alcohol', 0))
+            )
+            db.session.add(donor)
+            db.session.commit()
+            flash(f'Donor {donor.name} added successfully!', 'success')
+            return redirect(url_for('donors'))
+        except Exception as e:
+            flash(f'Error adding donor: {str(e)}', 'error')
+    
+    return render_template('add_donor.html')
+
+@app.route('/add_recipient', methods=['GET', 'POST'])
+def add_recipient():
+    if request.method == 'POST':
+        try:
+            recipient = Recipient(
+                name=request.form['name'],
+                age=int(request.form['age']) if request.form.get('age') else None,
+                blood_group=request.form.get('blood_group'),
+                organ_needed=request.form['organ_needed'],
+                bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
+                hla_typing=request.form.get('hla_typing'),
+                latitude=float(request.form['latitude']) if request.form.get('latitude') else None,
+                longitude=float(request.form['longitude']) if request.form.get('longitude') else None,
+                organ_size_needed=float(request.form['organ_size_needed']) if request.form.get('organ_size_needed') else None,
+                diabetes=int(request.form.get('diabetes', 0)),
+                hypertension=int(request.form.get('hypertension', 0)),
+                urgency_level=int(request.form.get('urgency_level', 1))
+            )
+            db.session.add(recipient)
+            db.session.commit()
+            flash(f'Recipient {recipient.name} added successfully!', 'success')
+            return redirect(url_for('recipients'))
+        except Exception as e:
+            flash(f'Error adding recipient: {str(e)}', 'error')
+    
+    return render_template('add_recipient.html')
+
+@app.route('/donors')
+def donors():
+    all_donors = Donor.query.all()
+    return render_template('donors.html', donors=all_donors)
+
+@app.route('/recipients')
+def recipients():
+    all_recipients = Recipient.query.all()
+    return render_template('recipients.html', recipients=all_recipients)
+
+@app.route('/upload', methods=['GET', 'POST'])
+def upload():
+    if request.method == 'POST':
+        donor_file = request.files.get('donor_file')
+        recipient_file = request.files.get('recipient_file')
+        
+        messages = []
+        
+        if donor_file and allowed_file(donor_file.filename):
+            try:
+                df = pd.read_csv(donor_file)
+                count = 0
+                for _, row in df.iterrows():
+                    donor = Donor(
+                        name=row.get('name', 'Unknown'),
+                        age=row.get('age'),
+                        blood_group=row.get('blood_group'),
+                        organ_type=row.get('organ_type', 'Unknown'),
+                        bmi=row.get('bmi'),
+                        hla_typing=row.get('hla_typing'),
+                        latitude=row.get('latitude'),
+                        longitude=row.get('longitude'),
+                        organ_storage_hours=row.get('organ_storage_hours'),
+                        organ_size=row.get('organ_size'),
+                        diabetes=row.get('diabetes', 0),
+                        hypertension=row.get('hypertension', 0),
+                        smoking=row.get('smoking', 0),
+                        alcohol=row.get('alcohol', 0)
+                    )
+                    db.session.add(donor)
+                    count += 1
+                db.session.commit()
+                messages.append(f'Successfully uploaded {count} donors')
+            except Exception as e:
+                messages.append(f'Error uploading donors: {str(e)}')
+        
+        if recipient_file and allowed_file(recipient_file.filename):
+            try:
+                df = pd.read_csv(recipient_file)
+                count = 0
+                for _, row in df.iterrows():
+                    recipient = Recipient(
+                        name=row.get('name', 'Unknown'),
+                        age=row.get('age'),
+                        blood_group=row.get('blood_group'),
+                        organ_needed=row.get('organ_needed', 'Unknown'),
+                        bmi=row.get('bmi'),
+                        hla_typing=row.get('hla_typing'),
+                        latitude=row.get('latitude'),
+                        longitude=row.get('longitude'),
+                        organ_size_needed=row.get('organ_size_needed'),
+                        diabetes=row.get('diabetes', 0),
+                        hypertension=row.get('hypertension', 0),
+                        urgency_level=row.get('urgency_level', 1)
+                    )
+                    db.session.add(recipient)
+                    count += 1
+                db.session.commit()
+                messages.append(f'Successfully uploaded {count} recipients')
+            except Exception as e:
+                messages.append(f'Error uploading recipients: {str(e)}')
+        
+        for msg in messages:
+            flash(msg, 'success' if 'Successfully' in msg else 'error')
+        
+        return redirect(url_for('upload'))
+    
+    return render_template('upload.html')
+
+@app.route('/matches')
+def matches():
+    donors = Donor.query.all()
+    recipients = Recipient.query.all()
+    
+    if not donors or not recipients:
+        flash('No donors or recipients found. Please add data first.', 'warning')
+        return render_template('matches.html', matches=[])
+    
+    donors_df = pd.DataFrame([d.to_dict() for d in donors])
+    recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+    
+    predictions = predict_compatibility(donors_df, recipients_df)
+    
+    matches_with_details = []
+    for pred in predictions:
+        donor = Donor.query.get(pred['donor_id'])
+        recipient = Recipient.query.get(pred['recipient_id'])
+        if donor and recipient:
+            matches_with_details.append({
+                'donor': donor,
+                'recipient': recipient,
+                'compatibility': pred['compatibility_percentage']
+            })
+    
+    return render_template('matches.html', matches=matches_with_details)
+
+@app.route('/evaluate')
+def evaluate():
+    model, feature_columns = load_model()
+    
+    if model is None:
+        flash('Model not trained yet. Please train the model first.', 'warning')
+        return render_template('evaluate.html', feature_importance={})
+    
+    feature_importance = get_feature_importance(model, feature_columns)
+    
+    return render_template('evaluate.html', feature_importance=feature_importance)
+
+@app.route('/api/retrain', methods=['POST'])
+def retrain():
+    try:
+        donors = Donor.query.all()
+        recipients = Recipient.query.all()
+        
+        if not donors or not recipients:
+            return jsonify({'error': 'No data available for training'}), 400
+        
+        donors_df = pd.DataFrame([d.to_dict() for d in donors])
+        recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+        
+        train_model(donors_df, recipients_df)
+        
+        return jsonify({'message': 'Model retrained successfully'}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/predict', methods=['POST'])
+def api_predict():
+    try:
+        data = request.json
+        donor_id = data.get('donor_id')
+        recipient_id = data.get('recipient_id')
+        
+        donor = Donor.query.get(donor_id)
+        recipient = Recipient.query.get(recipient_id)
+        
+        if not donor or not recipient:
+            return jsonify({'error': 'Donor or recipient not found'}), 404
+        
+        donors_df = pd.DataFrame([donor.to_dict()])
+        recipients_df = pd.DataFrame([recipient.to_dict()])
+        
+        predictions = predict_compatibility(donors_df, recipients_df)
+        
+        if predictions:
+            return jsonify(predictions[0]), 200
+        else:
+            return jsonify({'error': 'No prediction available'}), 400
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+        
+        if Donor.query.count() == 0:
+            load_sample_data()
+        
+        train_initial_model()
+    
+    app.run(host='0.0.0.0', port=5000, debug=True)

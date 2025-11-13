@@ -1,0 +1,80 @@
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
+
+db = SQLAlchemy()
+
+class Donor(db.Model):
+    __tablename__ = 'donors'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    age = db.Column(db.Integer, nullable=True)
+    blood_group = db.Column(db.String(5), nullable=True)
+    organ_type = db.Column(db.String(50), nullable=False)
+    bmi = db.Column(db.Float, nullable=True)
+    hla_typing = db.Column(db.String(200), nullable=True)
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    organ_storage_hours = db.Column(db.Float, nullable=True)
+    organ_size = db.Column(db.Float, nullable=True)
+    diabetes = db.Column(db.Integer, default=0)
+    hypertension = db.Column(db.Integer, default=0)
+    smoking = db.Column(db.Integer, default=0)
+    alcohol = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'age': self.age,
+            'blood_group': self.blood_group,
+            'organ_type': self.organ_type,
+            'bmi': self.bmi,
+            'hla_typing': self.hla_typing,
+            'latitude': self.latitude,
+            'longitude': self.longitude,
+            'organ_storage_hours': self.organ_storage_hours,
+            'organ_size': self.organ_size,
+            'diabetes': self.diabetes,
+            'hypertension': self.hypertension,
+            'smoking': self.smoking,
+            'alcohol': self.alcohol,
+            'created_at': self.created_at.strftime('%Y-%m-%d %H:%M:%S')
+        }
+
+class Recipient(db.Model):
+    __tablename__ = 'recipients'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    age = db.Column(db.Integer, nullable=True)
+    blood_group = db.Column(db.String(5), nullable=True)
+    organ_needed = db.Column(db.String(50), nullable=False)
+    bmi = db.Column(db.Float, nullable=True)
+    hla_typing = db.Column(db.String(200), nullable=True)
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    organ_size_needed = db.Column(db.Float, nullable=True)
+    diabetes = db.Column(db.Integer, default=0)
+    hypertension = db.Column(db.Integer, default=0)
+    urgency_level = db.Column(db.Integer, default=1)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'age': self.age,
+            'blood_group': self.blood_group,
+            'organ_needed': self.organ_needed,
+            'bmi': self.bmi,
+            'hla_typing': self.hla_typing,
+            'latitude': self.latitude,
+            'longitude': self.longitude,
+            'organ_size_needed': self.organ_size_needed,
+            'diabetes': self.diabetes,
+            'hypertension': self.hypertension,
+            'urgency_level': self.urgency_level,
+            'created_at': self.created_at.strftime('%Y-%m-%d %H:%M:%S')
+        }
