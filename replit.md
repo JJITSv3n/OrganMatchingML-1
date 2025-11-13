@@ -157,10 +157,11 @@ python app.py
   - Created professional login and registration pages
   - Added User model with secure password hashing
   - Protected all routes with @login_required decorator
-  - Fixed open redirect vulnerability in login flow
+  - Fixed open redirect vulnerability in login flow (validates scheme and netloc)
   - Added location (GPS coordinates) display column in donors table
   - Added location (GPS coordinates) display column in recipients table
   - Updated navigation to show logout option for authenticated users
+  - Fixed CSV sample file download functionality on upload page
 
 - **2025-11-13**: Production-ready MVP completed
   - Created complete Flask application

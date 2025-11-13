@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, send_from_directory
 from werkzeug.utils import secure_filename
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from urllib.parse import urlparse
@@ -415,6 +415,10 @@ def api_predict():
             return jsonify({'error': 'No prediction available'}), 400
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@app.route('/data/<path:filename>')
+def serve_data_file(filename):
+    return send_from_directory('data', filename)
 
 if __name__ == '__main__':
     with app.app_context():
