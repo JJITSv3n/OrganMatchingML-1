@@ -28,6 +28,7 @@
                         <th>Organ Needed</th>
                         <th>BMI</th>
                         <th>HLA Typing</th>
+                        <th>Location</th>
                         <th>Urgency</th>
                     </tr>
                 </thead>
@@ -42,6 +43,13 @@
                         <td>{{ recipient.bmi or 'N/A' }}</td>
                         <td>{{ recipient.hla_typing or 'N/A' }}</td>
                         <td>
+                            {% if recipient.latitude and recipient.longitude %}
+                                <i class="fas fa-map-marker-alt text-danger"></i> {{ "%.2f"|format(recipient.latitude) }}, {{ "%.2f"|format(recipient.longitude) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
                             {% if recipient.urgency_level >= 3 %}
                                 <span class="badge bg-danger">Level {{ recipient.urgency_level }}</span>
                             {% else %}
@@ -51,7 +59,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="8" class="text-center text-muted">
+                        <td colspan="9" class="text-center text-muted">
                             No recipients found. <a href="{{ url_for('add_recipient') }}">Add one now</a>
                         </td>
                     </tr>

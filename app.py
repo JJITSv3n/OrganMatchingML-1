@@ -1,8 +1,9 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
 from werkzeug.utils import secure_filename
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 import os
 import pandas as pd
-from models import db, Donor, Recipient
+from models import db, Donor, Recipient, User
 from ml.train_model import train_model, load_model, get_feature_importance
 from ml.predict_model import predict_compatibility, get_best_matches
 import warnings
@@ -16,6 +17,15 @@ app.config['UPLOAD_FOLDER'] = 'uploads'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 db.init_app(app)
+
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+login_manager.login_message = 'Please log in to access this page.'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 ALLOWED_EXTENSIONS = {'csv'}
 
@@ -91,9 +101,69 @@ def train_initial_model():
 
 @app.route('/')
 def index():
-    return redirect(url_for('dashboard'))
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('login'))
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        user = User.query.filter_by(username=username).first()
+        
+        if user and user.check_password(password):
+            login_user(user)
+            flash(f'Welcome back, {username}!', 'success')
+            next_page = request.args.get('next')
+            return redirect(next_page if next_page else url_for('dashboard'))
+        else:
+            flash('Invalid username or password', 'error')
+    
+    return render_template('login.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+        
+        if not username or not email or not password:
+            flash('All fields are required', 'error')
+        elif password != confirm_password:
+            flash('Passwords do not match', 'error')
+        elif User.query.filter_by(username=username).first():
+            flash('Username already exists', 'error')
+        elif User.query.filter_by(email=email).first():
+            flash('Email already registered', 'error')
+        else:
+            user = User(username=username, email=email)
+            user.set_password(password)
+            db.session.add(user)
+            db.session.commit()
+            flash('Registration successful! Please log in.', 'success')
+            return redirect(url_for('login'))
+    
+    return render_template('register.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('login'))
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
     donor_count = Donor.query.count()
     recipient_count = Recipient.query.count()
@@ -116,6 +186,7 @@ def dashboard():
                          recent_recipients=recent_recipients)
 
 @app.route('/add_donor', methods=['GET', 'POST'])
+@login_required
 def add_donor():
     if request.method == 'POST':
         try:
@@ -145,6 +216,7 @@ def add_donor():
     return render_template('add_donor.html')
 
 @app.route('/add_recipient', methods=['GET', 'POST'])
+@login_required
 def add_recipient():
     if request.method == 'POST':
         try:
@@ -172,16 +244,19 @@ def add_recipient():
     return render_template('add_recipient.html')
 
 @app.route('/donors')
+@login_required
 def donors():
     all_donors = Donor.query.all()
     return render_template('donors.html', donors=all_donors)
 
 @app.route('/recipients')
+@login_required
 def recipients():
     all_recipients = Recipient.query.all()
     return render_template('recipients.html', recipients=all_recipients)
 
 @app.route('/upload', methods=['GET', 'POST'])
+@login_required
 def upload():
     if request.method == 'POST':
         donor_file = request.files.get('donor_file')
@@ -251,6 +326,7 @@ def upload():
     return render_template('upload.html')
 
 @app.route('/matches')
+@login_required
 def matches():
     donors = Donor.query.all()
     recipients = Recipient.query.all()
@@ -278,6 +354,7 @@ def matches():
     return render_template('matches.html', matches=matches_with_details)
 
 @app.route('/evaluate')
+@login_required
 def evaluate():
     model, feature_columns = load_model()
     

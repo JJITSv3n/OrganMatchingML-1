@@ -28,6 +28,7 @@
                         <th>Organ Type</th>
                         <th>BMI</th>
                         <th>HLA Typing</th>
+                        <th>Location</th>
                         <th>Storage Hours</th>
                     </tr>
                 </thead>
@@ -41,11 +42,18 @@
                         <td><span class="badge bg-primary">{{ donor.organ_type }}</span></td>
                         <td>{{ donor.bmi or 'N/A' }}</td>
                         <td>{{ donor.hla_typing or 'N/A' }}</td>
+                        <td>
+                            {% if donor.latitude and donor.longitude %}
+                                <i class="fas fa-map-marker-alt text-danger"></i> {{ "%.2f"|format(donor.latitude) }}, {{ "%.2f"|format(donor.longitude) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
                         <td>{{ donor.organ_storage_hours or 'N/A' }}</td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="8" class="text-center text-muted">
+                        <td colspan="9" class="text-center text-muted">
                             No donors found. <a href="{{ url_for('add_donor') }}">Add one now</a>
                         </td>
                     </tr>
