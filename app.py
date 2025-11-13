@@ -416,6 +416,112 @@ def api_predict():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/update_donor_location/<int:donor_id>', methods=['POST'])
+@login_required
+def update_donor_location(donor_id):
+    try:
+        data = request.get_json(silent=True)
+        if not data:
+            return jsonify({'error': 'Invalid JSON data'}), 400
+        
+        latitude = data.get('latitude')
+        longitude = data.get('longitude')
+        
+        if latitude is None or longitude is None:
+            return jsonify({'error': 'Latitude and longitude are required'}), 400
+        
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Latitude and longitude must be valid numbers'}), 400
+        
+        if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
+            return jsonify({'error': 'Invalid coordinate values'}), 400
+        
+        donor = Donor.query.get(donor_id)
+        if not donor:
+            return jsonify({'error': 'Donor not found'}), 404
+        
+        donor.latitude = latitude
+        donor.longitude = longitude
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Location updated successfully',
+            'latitude': donor.latitude,
+            'longitude': donor.longitude
+        }), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/update_recipient_location/<int:recipient_id>', methods=['POST'])
+@login_required
+def update_recipient_location(recipient_id):
+    try:
+        data = request.get_json(silent=True)
+        if not data:
+            return jsonify({'error': 'Invalid JSON data'}), 400
+        
+        latitude = data.get('latitude')
+        longitude = data.get('longitude')
+        
+        if latitude is None or longitude is None:
+            return jsonify({'error': 'Latitude and longitude are required'}), 400
+        
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Latitude and longitude must be valid numbers'}), 400
+        
+        if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
+            return jsonify({'error': 'Invalid coordinate values'}), 400
+        
+        recipient = Recipient.query.get(recipient_id)
+        if not recipient:
+            return jsonify({'error': 'Recipient not found'}), 404
+        
+        recipient.latitude = latitude
+        recipient.longitude = longitude
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Location updated successfully',
+            'latitude': recipient.latitude,
+            'longitude': recipient.longitude
+        }), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/distances')
+@login_required
+def distances():
+    from geopy.distance import geodesic
+    
+    donors = Donor.query.all()
+    recipients = Recipient.query.all()
+    
+    distances_data = []
+    
+    for donor in donors:
+        if donor.latitude is not None and donor.longitude is not None:
+            for recipient in recipients:
+                if recipient.latitude is not None and recipient.longitude is not None:
+                    donor_coords = (donor.latitude, donor.longitude)
+                    recipient_coords = (recipient.latitude, recipient.longitude)
+                    distance_km = geodesic(donor_coords, recipient_coords).kilometers
+                    
+                    distances_data.append({
+                        'donor': donor,
+                        'recipient': recipient,
+                        'distance_km': round(distance_km, 2)
+                    })
+    
+    distances_data.sort(key=lambda x: x['distance_km'])
+    
+    return render_template('distances.html', distances=distances_data)
+
 @app.route('/data/<path:filename>')
 def serve_data_file(filename):
     return send_from_directory('data', filename)

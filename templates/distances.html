@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Distances - OrganMatch{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1><i class="fas fa-route text-info"></i> Donor-Recipient Distances</h1>
+        <p class="text-muted">View distances between donors and recipients based on their locations</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if distances %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Showing {{ distances|length }} donor-recipient pairs. Distances are calculated using GPS coordinates.
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Donor</th>
+                        <th>Donor Location</th>
+                        <th>Recipient</th>
+                        <th>Recipient Location</th>
+                        <th>Distance (km)</th>
+                        <th>Distance (miles)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for distance in distances %}
+                    <tr>
+                        <td>
+                            <strong>{{ distance.donor.name }}</strong><br>
+                            <small class="text-muted">
+                                <span class="badge bg-danger">{{ distance.donor.blood_group }}</span>
+                                <span class="badge bg-primary">{{ distance.donor.organ_type }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            <i class="fas fa-map-marker-alt text-danger"></i>
+                            {{ "%.4f"|format(distance.donor.latitude) }}, {{ "%.4f"|format(distance.donor.longitude) }}
+                        </td>
+                        <td>
+                            <strong>{{ distance.recipient.name }}</strong><br>
+                            <small class="text-muted">
+                                <span class="badge bg-danger">{{ distance.recipient.blood_group }}</span>
+                                <span class="badge bg-success">{{ distance.recipient.organ_needed }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            <i class="fas fa-map-marker-alt text-success"></i>
+                            {{ "%.4f"|format(distance.recipient.latitude) }}, {{ "%.4f"|format(distance.recipient.longitude) }}
+                        </td>
+                        <td>
+                            <strong>{{ distance.distance_km }} km</strong>
+                        </td>
+                        <td>
+                            {{ "%.2f"|format(distance.distance_km * 0.621371) }} mi
+                        </td>
+                        <td>
+                            {% if distance.distance_km < 100 %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle"></i> Very Close
+                                </span>
+                            {% elif distance.distance_km < 500 %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> Moderate
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle"></i> Far
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-3">
+            <h5>Distance Summary</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6>Very Close (&lt; 100 km)</h6>
+                            <h3>{{ distances|selectattr('distance_km', 'lt', 100)|list|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h6>Moderate (100-500 km)</h6>
+                            <h3>{{ distances|selectattr('distance_km', 'ge', 100)|selectattr('distance_km', 'lt', 500)|list|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <h6>Far (&gt; 500 km)</h6>
+                            <h3>{{ distances|selectattr('distance_km', 'ge', 500)|list|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> No distance data available. Please ensure donors and recipients have their locations set.
+            <hr>
+            <p class="mb-0">
+                You can share location by:
+                <ul>
+                    <li>Going to the <a href="{{ url_for('donors') }}">Donors page</a> and clicking "Share Location" for each donor</li>
+                    <li>Going to the <a href="{{ url_for('recipients') }}">Recipients page</a> and clicking "Share Location" for each recipient</li>
+                </ul>
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ url_for('donors') }}" class="btn btn-primary">
+        <i class="fas fa-hand-holding-heart"></i> Manage Donors
+    </a>
+    <a href="{{ url_for('recipients') }}" class="btn btn-success">
+        <i class="fas fa-user-injured"></i> Manage Recipients
+    </a>
+</div>
+
+{% endblock %}
