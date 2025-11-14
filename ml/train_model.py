@@ -10,6 +10,18 @@ import warnings
 from ml.feature_engineering import create_features
 warnings.filterwarnings('ignore')
 
+def log_to_db_if_available(message, level='info', category='training'):
+    """Try to log to database if Flask app context is available"""
+    try:
+        from flask import current_app
+        if current_app:
+            from models import db, SystemLog
+            log_entry = SystemLog(message=message, level=level, category=category)
+            db.session.add(log_entry)
+            db.session.commit()
+    except:
+        pass
+
 def get_model_config(config_path='models/model_config.json'):
     default_config = {
         'n_estimators': 100,
@@ -50,11 +62,14 @@ def save_model_config(config, config_path='models/model_config.json'):
 
 def train_model(donors_df, recipients_df, model_path='models/random_forest.joblib', custom_params=None):
     print("🔧 Creating features from donor-recipient pairs...")
+    log_to_db_if_available("🔧 Creating features from donor-recipient pairs...")
     
     X_df, y = create_features(donors_df, recipients_df)
     
     if len(X_df) == 0:
-        print("⚠️ No valid donor-recipient pairs found. Cannot train model.")
+        msg = "⚠️ No valid donor-recipient pairs found. Cannot train model."
+        print(msg)
+        log_to_db_if_available(msg, 'warning')
         return None
     
     if len(X_df) < 5:
@@ -97,7 +112,9 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     model.fit(X_train, y_train)
     
-    print("\n✅ Model trained successfully!")
+    msg = "✅ Model trained successfully!"
+    print(f"\n{msg}")
+    log_to_db_if_available(msg, 'success')
     
     if len(X_test) > 0:
         y_pred = model.predict(X_test)
@@ -126,7 +143,9 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     save_model_config(custom_params)
     
-    print(f"\n💾 Model saved to {model_path}")
+    msg = f"💾 Model saved to {model_path}"
+    print(f"\n{msg}")
+    log_to_db_if_available(msg, 'success')
     
     return model
 

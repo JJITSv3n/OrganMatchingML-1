@@ -85,6 +85,18 @@ def calculate_medical_risk_score(diabetes, hypertension, smoking, alcohol):
         risk += 0.25
     return risk
 
+def log_to_db_if_available(message, level='warning', category='training'):
+    """Try to log to database if Flask app context is available"""
+    try:
+        from flask import current_app
+        if current_app:
+            from models import db, SystemLog
+            log_entry = SystemLog(message=message, level=level, category=category)
+            db.session.add(log_entry)
+            db.session.commit()
+    except:
+        pass
+
 def create_features(donors_df, recipients_df):
     features = []
     labels = []
@@ -125,14 +137,18 @@ def create_features(donors_df, recipients_df):
             
             donor_bmi_value = donor.get('bmi')
             if pd.isna(donor_bmi_value) or donor_bmi_value == 0 or donor_bmi_value == '':
-                print(f"⚠ Missing BMI value for donor {donor['id']} — using average.")
+                msg = f"⚠ Missing BMI value for donor {donor['id']} — using average."
+                print(msg)
+                log_to_db_if_available(msg)
                 feature_dict['donor_bmi'] = 0
             else:
                 feature_dict['donor_bmi'] = float(donor_bmi_value)
             
             recipient_bmi_value = recipient.get('bmi')
             if pd.isna(recipient_bmi_value) or recipient_bmi_value == 0 or recipient_bmi_value == '':
-                print(f"⚠ Missing BMI value for recipient {recipient['id']} — using average.")
+                msg = f"⚠ Missing BMI value for recipient {recipient['id']} — using average."
+                print(msg)
+                log_to_db_if_available(msg)
                 feature_dict['recipient_bmi'] = 0
             else:
                 feature_dict['recipient_bmi'] = float(recipient_bmi_value)

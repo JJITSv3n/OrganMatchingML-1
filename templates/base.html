@@ -192,6 +192,11 @@
                             <i class="fas fa-sliders-h"></i> Settings
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'logs' }}" href="{{ url_for('logs') }}">
+                            <i class="fas fa-scroll"></i> Logs
+                        </a>
+                    </li>
                     {% if current_user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('logout') }}">

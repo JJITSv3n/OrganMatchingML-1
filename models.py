@@ -116,3 +116,21 @@ class MatchHistory(db.Model):
             'compatibility_score': self.compatibility_score,
             'matched_at': self.matched_at.strftime('%Y-%m-%d %H:%M:%S')
         }
+
+class SystemLog(db.Model):
+    __tablename__ = 'system_logs'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    level = db.Column(db.String(20), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    category = db.Column(db.String(50), default='general')
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'timestamp': self.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            'level': self.level,
+            'message': self.message,
+            'category': self.category
+        }

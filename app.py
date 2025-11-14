@@ -4,7 +4,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from urllib.parse import urlparse
 import os
 import pandas as pd
-from models import db, Donor, Recipient, User, MatchHistory
+from models import db, Donor, Recipient, User, MatchHistory, SystemLog
 from ml.train_model import train_model, load_model, get_feature_importance, get_model_metrics, get_model_config, save_model_config
 from ml.predict_model import predict_compatibility, get_best_matches
 from sqlalchemy import func
@@ -40,6 +40,16 @@ retrain_pending = False
 retrain_timer = None
 retrain_status = {'success': None, 'message': None, 'timestamp': None}
 
+def log_to_db(message, level='info', category='general'):
+    """Log messages to database for the Logs page"""
+    try:
+        with app.app_context():
+            log_entry = SystemLog(message=message, level=level, category=category)
+            db.session.add(log_entry)
+            db.session.commit()
+    except:
+        pass
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -53,12 +63,14 @@ def background_retrain():
     with app.app_context():
         try:
             print("\n🔄 Auto-retraining model with updated data...")
+            log_to_db("🔄 Auto-retraining model with updated data...", 'info', 'training')
             
             donors = Donor.query.all()
             recipients = Recipient.query.all()
             
             if not donors or not recipients:
                 print("⚠️ Cannot retrain: Need both donors and recipients in database")
+                log_to_db("⚠️ Cannot retrain: Need both donors and recipients in database", 'warning', 'training')
                 retrain_status = {
                     'success': False,
                     'message': 'Cannot retrain: Need both donors and recipients in database',
@@ -72,6 +84,7 @@ def background_retrain():
             train_model(donors_df, recipients_df)
             
             print("✅ Model retrained successfully with latest data!")
+            log_to_db("✅ Model retrained successfully with latest data!", 'success', 'training')
             retrain_status = {
                 'success': True,
                 'message': 'Model automatically retrained with new data! Matches are now up-to-date.',
@@ -837,6 +850,42 @@ def api_evaluate():
 @app.route('/data/<path:filename>')
 def serve_data_file(filename):
     return send_from_directory('data', filename)
+
+@app.route('/logs')
+@login_required
+def logs():
+    page = request.args.get('page', 1, type=int)
+    per_page = 100
+    
+    logs_query = SystemLog.query.order_by(SystemLog.timestamp.desc()).paginate(
+        page=page, per_page=per_page, error_out=False
+    )
+    
+    return render_template('logs.html', logs=logs_query)
+
+@app.route('/api/logs')
+@login_required
+def api_logs():
+    limit = request.args.get('limit', 50, type=int)
+    category = request.args.get('category', None)
+    
+    query = SystemLog.query
+    if category:
+        query = query.filter_by(category=category)
+    
+    logs = query.order_by(SystemLog.timestamp.desc()).limit(limit).all()
+    return jsonify([log.to_dict() for log in logs]), 200
+
+@app.route('/api/logs/clear', methods=['POST'])
+@login_required
+def clear_logs():
+    try:
+        SystemLog.query.delete()
+        db.session.commit()
+        return jsonify({'message': 'Logs cleared successfully'}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
     with app.app_context():
