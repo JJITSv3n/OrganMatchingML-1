@@ -18,8 +18,9 @@
         border-left: 4px solid;
         font-family: 'Monaco', 'Courier New', monospace;
         font-size: 14px;
-        white-space: pre-wrap;
-        word-wrap: break-word;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
     }
     
     .log-success {
@@ -51,6 +52,7 @@
         color: #6c757d;
         margin-right: 10px;
         font-weight: 600;
+        white-space: nowrap;
     }
     
     .log-category {
@@ -62,6 +64,12 @@
         margin-right: 8px;
         background: rgba(102, 126, 234, 0.1);
         color: #667eea;
+        white-space: nowrap;
+    }
+    
+    .log-message {
+        flex: 1;
+        word-break: break-word;
     }
     
     .filter-buttons {
