@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, send_from_directory
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, send_from_directory, session
 from werkzeug.utils import secure_filename
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from urllib.parse import urlparse
@@ -423,11 +423,14 @@ def upload():
         recipient_file = request.files.get('recipient_file')
         
         messages = []
+        new_donor_ids = []
+        new_recipient_ids = []
         
         if donor_file and allowed_file(donor_file.filename):
             try:
                 df = pd.read_csv(donor_file)
                 count = 0
+                donor_objects = []
                 for _, row in df.iterrows():
                     donor = Donor(
                         name=row.get('name', 'Unknown'),
@@ -446,16 +449,22 @@ def upload():
                         alcohol=row.get('alcohol', 0)
                     )
                     db.session.add(donor)
+                    donor_objects.append(donor)
                     count += 1
+                db.session.flush()
+                for donor in donor_objects:
+                    new_donor_ids.append(donor.id)
                 db.session.commit()
                 messages.append(f'Successfully uploaded {count} donors')
             except Exception as e:
+                db.session.rollback()
                 messages.append(f'Error uploading donors: {str(e)}')
         
         if recipient_file and allowed_file(recipient_file.filename):
             try:
                 df = pd.read_csv(recipient_file)
                 count = 0
+                recipient_objects = []
                 for _, row in df.iterrows():
                     recipient = Recipient(
                         name=row.get('name', 'Unknown'),
@@ -472,21 +481,57 @@ def upload():
                         urgency_level=row.get('urgency_level', 1)
                     )
                     db.session.add(recipient)
+                    recipient_objects.append(recipient)
                     count += 1
+                db.session.flush()
+                for recipient in recipient_objects:
+                    new_recipient_ids.append(recipient.id)
                 db.session.commit()
                 messages.append(f'Successfully uploaded {count} recipients')
             except Exception as e:
+                db.session.rollback()
                 messages.append(f'Error uploading recipients: {str(e)}')
+        
+        donor_success = False
+        recipient_success = False
         
         for msg in messages:
             flash(msg, 'success' if 'Successfully' in msg else 'error')
+            if 'Successfully uploaded' in msg and 'donors' in msg:
+                donor_success = True
+            if 'Successfully uploaded' in msg and 'recipients' in msg:
+                recipient_success = True
         
-        if any('Successfully' in msg for msg in messages):
+        if donor_success or recipient_success:
             auto_retrain_model()
+            
+            if donor_success and recipient_success:
+                session['uploaded_donor_ids'] = new_donor_ids
+                session['uploaded_recipient_ids'] = new_recipient_ids
+                return redirect(url_for('upload_summary'))
+            elif donor_success:
+                return redirect(url_for('donors'))
+            else:
+                return redirect(url_for('recipients'))
         
         return redirect(url_for('upload'))
     
     return render_template('upload.html')
+
+@app.route('/upload/summary')
+@login_required
+def upload_summary():
+    donor_ids = session.pop('uploaded_donor_ids', [])
+    recipient_ids = session.pop('uploaded_recipient_ids', [])
+    
+    new_donors = Donor.query.filter(Donor.id.in_(donor_ids)).all() if donor_ids else []
+    new_recipients = Recipient.query.filter(Recipient.id.in_(recipient_ids)).all() if recipient_ids else []
+    
+    if not new_donors and not new_recipients:
+        flash('No upload data found. Please upload files first.', 'warning')
+        return redirect(url_for('upload'))
+    
+    return render_template('upload_summary.html', donors=new_donors, recipients=new_recipients)
 
 @app.route('/matches')
 @login_required
