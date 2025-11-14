@@ -409,11 +409,51 @@ def donors():
     all_donors = Donor.query.all()
     return render_template('donors.html', donors=all_donors)
 
+@app.route('/donors/export')
+@login_required
+def export_donors():
+    donors = Donor.query.all()
+    donors_data = [donor.to_dict() for donor in donors]
+    
+    donor_columns = ['id', 'name', 'age', 'blood_group', 'organ_type', 'bmi', 'hla_typing', 
+                     'latitude', 'longitude', 'organ_storage_hours', 'organ_size', 
+                     'diabetes', 'hypertension', 'smoking', 'alcohol', 'created_at']
+    
+    df = pd.DataFrame(donors_data, columns=donor_columns)
+    csv_data = df.to_csv(index=False)
+    
+    from flask import Response
+    return Response(
+        csv_data,
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=donors_export.csv'}
+    )
+
 @app.route('/recipients')
 @login_required
 def recipients():
     all_recipients = Recipient.query.all()
     return render_template('recipients.html', recipients=all_recipients)
+
+@app.route('/recipients/export')
+@login_required
+def export_recipients():
+    recipients = Recipient.query.all()
+    recipients_data = [recipient.to_dict() for recipient in recipients]
+    
+    recipient_columns = ['id', 'name', 'age', 'blood_group', 'organ_needed', 'bmi', 'hla_typing',
+                        'latitude', 'longitude', 'organ_size_needed', 
+                        'diabetes', 'hypertension', 'urgency_level', 'created_at']
+    
+    df = pd.DataFrame(recipients_data, columns=recipient_columns)
+    csv_data = df.to_csv(index=False)
+    
+    from flask import Response
+    return Response(
+        csv_data,
+        mimetype='text/csv',
+        headers={'Content-Disposition': 'attachment; filename=recipients_export.csv'}
+    )
 
 @app.route('/upload', methods=['GET', 'POST'])
 @login_required

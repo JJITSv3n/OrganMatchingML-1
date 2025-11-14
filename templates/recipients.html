@@ -13,6 +13,9 @@
         </div>
         <div class="col-md-6 text-md-end mt-3 mt-md-0">
             <div class="action-button-group" style="justify-content: flex-end;">
+                <a href="{{ url_for('export_recipients') }}" class="btn btn-outline-gradient">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
                 <a href="{{ url_for('distances') }}" class="btn btn-outline-gradient">
                     <i class="fas fa-route"></i> View Distances
                 </a>
