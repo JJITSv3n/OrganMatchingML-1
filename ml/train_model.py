@@ -97,7 +97,7 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     model.fit(X_train, y_train)
     
-    print("\n✅ Model Training Complete!")
+    print("\n✅ Model trained successfully!")
     
     if len(X_test) > 0:
         y_pred = model.predict(X_test)
@@ -117,7 +117,6 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     else:
         print("\n⚠️ Skipping evaluation metrics (insufficient test data)")
     
-    print(f"\n💾 Saving model to {model_path}...")
     os.makedirs(os.path.dirname(model_path), exist_ok=True)
     joblib.dump({
         'model': model,
@@ -127,7 +126,7 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     save_model_config(custom_params)
     
-    print("✅ Model saved successfully!")
+    print(f"\n💾 Model saved to {model_path}")
     
     return model
 

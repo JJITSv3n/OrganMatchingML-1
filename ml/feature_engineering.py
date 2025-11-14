@@ -123,8 +123,19 @@ def create_features(donors_df, recipients_df):
                 float(donor.get('organ_size', 0) or 0) - float(recipient.get('organ_size_needed', 0) or 0)
             )
             
-            feature_dict['donor_bmi'] = float(donor.get('bmi', 0) or 0)
-            feature_dict['recipient_bmi'] = float(recipient.get('bmi', 0) or 0)
+            donor_bmi_value = donor.get('bmi')
+            if pd.isna(donor_bmi_value) or donor_bmi_value == 0 or donor_bmi_value == '':
+                print(f"⚠ Missing BMI value for donor {donor['id']} — using average.")
+                feature_dict['donor_bmi'] = 0
+            else:
+                feature_dict['donor_bmi'] = float(donor_bmi_value)
+            
+            recipient_bmi_value = recipient.get('bmi')
+            if pd.isna(recipient_bmi_value) or recipient_bmi_value == 0 or recipient_bmi_value == '':
+                print(f"⚠ Missing BMI value for recipient {recipient['id']} — using average.")
+                feature_dict['recipient_bmi'] = 0
+            else:
+                feature_dict['recipient_bmi'] = float(recipient_bmi_value)
             
             feature_dict['donor_medical_risk'] = calculate_medical_risk_score(
                 donor.get('diabetes'), donor.get('hypertension'),
