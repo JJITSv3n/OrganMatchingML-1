@@ -16,7 +16,7 @@ warnings.filterwarnings('ignore')
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
 
-database_url = os.environ.get('DATABASE_URL', 'sqlite:///organmatch.db')
+database_url = os.environ.get('DATABASE_URL', 'sqlite:///organmatch.db') or 'sqlite:///organmatch.db'
 if database_url.startswith('postgres://'):
     database_url = database_url.replace('postgres://', 'postgresql://', 1)
 
