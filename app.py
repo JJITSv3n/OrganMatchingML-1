@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 import os
 import pandas as pd
 from models import db, Donor, Recipient, User, MatchHistory
-from ml.train_model import train_model, load_model, get_feature_importance, get_model_metrics
+from ml.train_model import train_model, load_model, get_feature_importance, get_model_metrics, get_model_config, save_model_config
 from ml.predict_model import predict_compatibility, get_best_matches
 from sqlalchemy import func
 import warnings
@@ -518,14 +518,102 @@ def matches():
 @login_required
 def evaluate():
     model, feature_columns = load_model()
+    config = get_model_config()
+    model_exists = model is not None
     
-    if model is None:
+    if not model_exists:
         flash('Model not trained yet. Please train the model first.', 'warning')
-        return render_template('evaluate.html', feature_importance={})
+        return render_template('evaluate.html', feature_importance={}, metrics=None, config=config, has_sufficient_data=False, model_exists=False)
     
     feature_importance = get_feature_importance(model, feature_columns)
     
-    return render_template('evaluate.html', feature_importance=feature_importance)
+    donors = Donor.query.all()
+    recipients = Recipient.query.all()
+    
+    if not donors or not recipients:
+        flash('No data available for evaluation. Please add donors and recipients.', 'warning')
+        return render_template('evaluate.html', feature_importance=feature_importance, metrics=None, config=config, has_sufficient_data=False, model_exists=True)
+    
+    donors_df = pd.DataFrame([d.to_dict() for d in donors])
+    recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+    
+    metrics = get_model_metrics(donors_df, recipients_df)
+    
+    if metrics is None or metrics.get('n_samples', 0) == 0:
+        flash('Unable to generate metrics from current data. Showing model feature importance only.', 'warning')
+        return render_template('evaluate.html', feature_importance=feature_importance, metrics=None, config=config, has_sufficient_data=False, model_exists=True)
+    
+    total_samples = metrics.get('n_samples', 0)
+    has_sufficient_data = total_samples >= 5 and metrics.get('confusion_matrix') is not None
+    
+    if not has_sufficient_data:
+        flash('Limited data available (less than 5 samples). Advanced metrics (Confusion Matrix, ROC Curve) are not available.', 'info')
+    
+    feature_importance = metrics.get('feature_importance', feature_importance)
+    
+    return render_template('evaluate.html', 
+                         feature_importance=feature_importance, 
+                         metrics=metrics, 
+                         config=config, 
+                         has_sufficient_data=has_sufficient_data,
+                         model_exists=True)
+
+@app.route('/settings')
+@login_required
+def settings():
+    config = get_model_config()
+    return render_template('settings.html', config=config)
+
+@app.route('/api/settings', methods=['POST'])
+@login_required
+def save_settings():
+    try:
+        data = request.json
+        
+        if not data:
+            return jsonify({'error': 'No data provided'}), 400
+        
+        try:
+            n_estimators = int(data.get('n_estimators', 100))
+            max_depth_raw = data.get('max_depth')
+            max_depth = int(max_depth_raw) if max_depth_raw not in (None, '', 0) else None
+            min_samples_split = int(data.get('min_samples_split', 5))
+            min_samples_leaf = int(data.get('min_samples_leaf', 2))
+        except (ValueError, TypeError) as e:
+            return jsonify({'error': f'Invalid parameter values: {str(e)}'}), 400
+        
+        if n_estimators < 10 or n_estimators > 500:
+            return jsonify({'error': 'n_estimators must be between 10 and 500'}), 400
+        if max_depth is not None and (max_depth < 3 or max_depth > 50):
+            return jsonify({'error': 'max_depth must be between 3 and 50 (or None for unlimited)'}), 400
+        if min_samples_split < 2 or min_samples_split > 20:
+            return jsonify({'error': 'min_samples_split must be between 2 and 20'}), 400
+        if min_samples_leaf < 1 or min_samples_leaf > 20:
+            return jsonify({'error': 'min_samples_leaf must be between 1 and 20'}), 400
+        
+        config = {
+            'n_estimators': n_estimators,
+            'max_depth': max_depth,
+            'min_samples_split': min_samples_split,
+            'min_samples_leaf': min_samples_leaf
+        }
+        
+        save_model_config(config)
+        
+        donors = Donor.query.all()
+        recipients = Recipient.query.all()
+        
+        if donors and recipients:
+            donors_df = pd.DataFrame([d.to_dict() for d in donors])
+            recipients_df = pd.DataFrame([r.to_dict() for r in recipients])
+            train_model(donors_df, recipients_df, custom_params=config)
+            message = 'Settings saved and model retrained successfully!'
+        else:
+            message = 'Settings saved! Model will be trained when data is available.'
+        
+        return jsonify({'message': message}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/retrain', methods=['POST'])
 def retrain():

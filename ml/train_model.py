@@ -5,11 +5,35 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve
 import joblib
 import os
+import json
 import warnings
 from ml.feature_engineering import create_features
 warnings.filterwarnings('ignore')
 
-def train_model(donors_df, recipients_df, model_path='models/random_forest.joblib'):
+def get_model_config(config_path='models/model_config.json'):
+    default_config = {
+        'n_estimators': 100,
+        'max_depth': 10,
+        'min_samples_split': 5,
+        'min_samples_leaf': 2
+    }
+    
+    if os.path.exists(config_path):
+        try:
+            with open(config_path, 'r') as f:
+                config = json.load(f)
+                return {**default_config, **config}
+        except:
+            pass
+    
+    return default_config
+
+def save_model_config(config, config_path='models/model_config.json'):
+    os.makedirs(os.path.dirname(config_path), exist_ok=True)
+    with open(config_path, 'w') as f:
+        json.dump(config, f, indent=2)
+
+def train_model(donors_df, recipients_df, model_path='models/random_forest.joblib', custom_params=None):
     print("🔧 Creating features from donor-recipient pairs...")
     
     X_df, y = create_features(donors_df, recipients_df)
@@ -40,11 +64,18 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     
     print(f"📊 Training on {len(X_train)} samples, testing on {len(X_test)} samples...")
     
+    if custom_params is None:
+        custom_params = get_model_config()
+    
+    print(f"🔧 Model Parameters: {custom_params}")
+    
+    max_depth_val = custom_params.get('max_depth', 10)
+    
     model = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=10,
-        min_samples_split=5,
-        min_samples_leaf=2,
+        n_estimators=custom_params.get('n_estimators', 100),
+        max_depth=max_depth_val if max_depth_val is not None else None,
+        min_samples_split=custom_params.get('min_samples_split', 5),
+        min_samples_leaf=custom_params.get('min_samples_leaf', 2),
         random_state=42,
         n_jobs=-1
     )
@@ -75,8 +106,11 @@ def train_model(donors_df, recipients_df, model_path='models/random_forest.jobli
     os.makedirs(os.path.dirname(model_path), exist_ok=True)
     joblib.dump({
         'model': model,
-        'feature_columns': feature_columns
+        'feature_columns': feature_columns,
+        'model_params': custom_params
     }, model_path)
+    
+    save_model_config(custom_params)
     
     print("✅ Model saved successfully!")
     
@@ -114,12 +148,19 @@ def get_model_metrics(donors_df, recipients_df, model_path='models/random_forest
         median_value = X[col].median()
         X[col] = X[col].fillna(median_value if not pd.isna(median_value) else 0)
     
-    if len(X_df) < 5:
-        X_train, X_test, y_train, y_test = X, X[:0], y, y[:0]
-    else:
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    metrics = {
+        'feature_importance': get_feature_importance(model, feature_columns),
+        'n_samples': len(X),
+        'n_features': len(feature_columns),
+        'confusion_matrix': None,
+        'classification_report': None,
+        'roc_curve': None
+    }
     
-    metrics = {}
+    if len(X_df) < 5:
+        return metrics
+    
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
     
     if len(X_test) > 0:
         y_pred = model.predict(X_test)
@@ -137,9 +178,5 @@ def get_model_metrics(donors_df, recipients_df, model_path='models/random_forest
             }
         except:
             metrics['roc_curve'] = None
-    
-    metrics['feature_importance'] = get_feature_importance(model, feature_columns)
-    metrics['n_samples'] = len(X)
-    metrics['n_features'] = len(feature_columns)
     
     return metrics
