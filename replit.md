@@ -24,13 +24,16 @@ The application features a comprehensive design system with a purple gradient th
 - **Automatic Model Retraining**: A background threading system automatically retrains the ML model upon data changes (individual additions or bulk uploads), ensuring non-blocking operations and using debouncing with smart queue management to prevent race conditions.
 - **Interactive Dashboard**: Provides an overview of system statistics, organ distribution, and quick actions.
 - **Compatibility Matching**: Displays color-coded compatibility scores, sortable and filterable by organ type.
-- **Model Evaluation**: Allows visualization of feature importance and manual retraining.
+- **Advanced Model Evaluation**: Comprehensive ML metrics including confusion matrix heatmap visualization, ROC curve with AUC score, classification report (precision, recall, F1-score), and feature importance analysis. Intelligently handles edge cases (no model, insufficient data) with partial metrics display and appropriate user guidance.
+- **Model Configuration**: Settings page allowing customization of Random Forest parameters (n_estimators, max_depth, min_samples_split, min_samples_leaf) with validation and immediate retraining capability. Supports unlimited tree depth via checkbox UI.
 
 ### Feature Specifications
 - **Login/Registration**: Secure authentication flows with protected redirects and session management.
 - **Donor/Recipient Forms**: Comprehensive forms for capturing medical, genetic, and geographical data.
 - **CSV Bulk Upload**: Facilitates large-scale data imports with template provision and validation.
 - **Location Sharing**: One-click GPS updates and a dedicated page to view geodesic distances between all donor-recipient pairs, categorized by proximity.
+- **Evaluate Page**: Interactive visualizations of ML performance metrics with Chart.js integration for confusion matrix heatmaps and ROC curves. Displays all available metrics based on data availability (stats cards, advanced metrics, feature importance always shown when model exists).
+- **Settings Page**: User-friendly interface for adjusting Random Forest hyperparameters with real-time validation, unlimited depth option, and one-click retraining that triggers background model updates.
 
 ### System Design Choices
 - **Database Schema**: Separate tables for Users, Donors, and Recipients, capturing detailed attributes including location coordinates and medical conditions.

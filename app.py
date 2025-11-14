@@ -576,7 +576,12 @@ def save_settings():
         try:
             n_estimators = int(data.get('n_estimators', 100))
             max_depth_raw = data.get('max_depth')
-            max_depth = int(max_depth_raw) if max_depth_raw not in (None, '', 0) else None
+            
+            if max_depth_raw is None or max_depth_raw == '' or max_depth_raw == 0:
+                max_depth = None
+            else:
+                max_depth = int(max_depth_raw)
+            
             min_samples_split = int(data.get('min_samples_split', 5))
             min_samples_leaf = int(data.get('min_samples_leaf', 2))
         except (ValueError, TypeError) as e:

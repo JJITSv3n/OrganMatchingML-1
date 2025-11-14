@@ -22,7 +22,11 @@ def get_model_config(config_path='models/model_config.json'):
         try:
             with open(config_path, 'r') as f:
                 config = json.load(f)
-                return {**default_config, **config}
+                result = default_config.copy()
+                for key, value in config.items():
+                    if key in result:
+                        result[key] = value
+                return result
         except:
             pass
     
@@ -30,8 +34,19 @@ def get_model_config(config_path='models/model_config.json'):
 
 def save_model_config(config, config_path='models/model_config.json'):
     os.makedirs(os.path.dirname(config_path), exist_ok=True)
+    
+    existing_config = {}
+    if os.path.exists(config_path):
+        try:
+            with open(config_path, 'r') as f:
+                existing_config = json.load(f)
+        except:
+            pass
+    
+    merged_config = {**existing_config, **config}
+    
     with open(config_path, 'w') as f:
-        json.dump(config, f, indent=2)
+        json.dump(merged_config, f, indent=2)
 
 def train_model(donors_df, recipients_df, model_path='models/random_forest.joblib', custom_params=None):
     print("🔧 Creating features from donor-recipient pairs...")
