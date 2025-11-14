@@ -34,16 +34,20 @@ The application features a comprehensive design system with a purple gradient th
 - **Location Sharing**: One-click GPS updates and a dedicated page to view geodesic distances between all donor-recipient pairs, categorized by proximity.
 - **Evaluate Page**: Interactive visualizations of ML performance metrics with Chart.js integration for confusion matrix heatmaps and ROC curves. Displays all available metrics based on data availability (stats cards, advanced metrics, feature importance always shown when model exists).
 - **Settings Page**: User-friendly interface for adjusting Random Forest hyperparameters with real-time validation, unlimited depth option, and one-click retraining that triggers background model updates.
+- **Logs Page**: Terminal-style interface displaying chronological system logs with color-coded messages, auto-refresh capability, filtering options, and database persistence.
 
 ### System Design Choices
-- **Database Schema**: Separate tables for Users, Donors, and Recipients, capturing detailed attributes including location coordinates and medical conditions.
+- **Database**: PostgreSQL database (production-ready) with Replit's built-in database service. Data persists across deployments and supports rollback. Connection pooling configured for performance (pool_recycle: 300s, pool_pre_ping: true). Falls back to SQLite for local development.
+- **Database Schema**: Separate tables for Users, Donors, Recipients, MatchHistory, and SystemLog, capturing detailed attributes including location coordinates, medical conditions, and system events.
 - **ML Feature Engineering**: Incorporates a diverse set of features for compatibility prediction, carefully selected for medical relevance and predictive power.
 - **Project Structure**: Organized into logical modules for Flask application, database models, ML components, static assets, templates, and data management.
+- **System Logs**: Terminal-style logs page displaying chronological system events (oldest first) with color-coded messages (green=success, blue=info, yellow=warning, red=error). All logs stored in database for persistence across sessions.
 
 ## External Dependencies
 - **Flask 3.0.0**: Web framework
 - **Flask-Login 0.6.3**: User session management
 - **SQLAlchemy**: Database ORM
+- **psycopg2-binary**: PostgreSQL adapter for Python
 - **scikit-learn 1.3.2**: Machine learning library
 - **pandas 2.1.3**: Data processing and analysis
 - **numpy 1.26.2**: Numerical operations
@@ -51,3 +55,8 @@ The application features a comprehensive design system with a purple gradient th
 - **Bootstrap 5**: Frontend UI framework
 - **Chart.js**: Data visualization library
 - **Font Awesome**: Icon library
+
+## Deployment Notes
+- **Database**: Uses PostgreSQL (DATABASE_URL) in production, SQLite fallback for development
+- **Migration**: `migrate_to_postgres.py` script available to migrate existing SQLite data to PostgreSQL with full ID/timestamp preservation and foreign key integrity
+- **Data Persistence**: All data (users, donors, recipients, matches, logs) persists across deployments via PostgreSQL
