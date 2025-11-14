@@ -857,7 +857,7 @@ def logs():
     page = request.args.get('page', 1, type=int)
     per_page = 100
     
-    logs_query = SystemLog.query.order_by(SystemLog.timestamp.desc()).paginate(
+    logs_query = SystemLog.query.order_by(SystemLog.timestamp.asc()).paginate(
         page=page, per_page=per_page, error_out=False
     )
     
@@ -873,7 +873,7 @@ def api_logs():
     if category:
         query = query.filter_by(category=category)
     
-    logs = query.order_by(SystemLog.timestamp.desc()).limit(limit).all()
+    logs = query.order_by(SystemLog.timestamp.asc()).limit(limit).all()
     return jsonify([log.to_dict() for log in logs]), 200
 
 @app.route('/api/logs/clear', methods=['POST'])
