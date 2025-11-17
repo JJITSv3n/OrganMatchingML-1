@@ -65,8 +65,10 @@
                     <td>
                         {% if donor.latitude and donor.longitude %}
                             <button 
-                                class="btn btn-sm btn-gradient" 
-                                onclick="showLocationModal({{ donor.latitude }}, {{ donor.longitude }}, {{ donor.name|tojson }})"
+                                class="btn btn-sm btn-gradient view-location-btn" 
+                                data-latitude="{{ donor.latitude }}" 
+                                data-longitude="{{ donor.longitude }}" 
+                                data-name="{{ donor.name }}"
                                 title="View location on map">
                                 <i class="fas fa-map-marked-alt"></i> View Location
                             </button>
@@ -95,4 +97,16 @@
 </div>
 
 <script src="{{ url_for('static', filename='js/location.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.view-location-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const latitude = parseFloat(this.getAttribute('data-latitude'));
+            const longitude = parseFloat(this.getAttribute('data-longitude'));
+            const name = this.getAttribute('data-name');
+            showLocationModal(latitude, longitude, name);
+        });
+    });
+});
+</script>
 {% endblock %}

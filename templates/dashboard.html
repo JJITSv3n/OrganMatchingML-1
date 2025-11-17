@@ -218,7 +218,18 @@ new Chart(ctx, {
 });
 
 fetch('/api/monthly')
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.text();
+    })
+    .then(text => {
+        if (!text || text.trim() === '') {
+            throw new Error('Empty response');
+        }
+        return JSON.parse(text);
+    })
     .then(data => {
         if (!data || !data.months || data.months.length === 0) {
             console.warn('No monthly statistics available');
