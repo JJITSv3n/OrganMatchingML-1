@@ -66,7 +66,7 @@
                         {% if donor.latitude and donor.longitude %}
                             <button 
                                 class="btn btn-sm btn-gradient" 
-                                onclick="showLocationModal({{ donor.latitude }}, {{ donor.longitude }}, '{{ donor.name }}')"
+                                onclick="showLocationModal({{ donor.latitude }}, {{ donor.longitude }}, {{ donor.name|tojson }})"
                                 title="View location on map">
                                 <i class="fas fa-map-marked-alt"></i> View Location
                             </button>

@@ -77,7 +77,7 @@
                             <button 
                                 class="btn btn-sm btn-gradient" 
                                 style="background: linear-gradient(135deg, #10b981, #059669);"
-                                onclick="showLocationModal({{ recipient.latitude }}, {{ recipient.longitude }}, '{{ recipient.name }}')"
+                                onclick="showLocationModal({{ recipient.latitude }}, {{ recipient.longitude }}, {{ recipient.name|tojson }})"
                                 title="View location on map">
                                 <i class="fas fa-map-marked-alt"></i> View Location
                             </button>
