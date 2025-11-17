@@ -73,13 +73,22 @@
                         {% endif %}
                     </td>
                     <td>
-                        <button 
-                            id="location-btn-recipient-{{ recipient.id }}"
-                            class="btn btn-sm btn-ghost" 
-                            onclick="shareLocation('recipient', {{ recipient.id }})"
-                            title="Share current location">
-                            <i class="fas fa-map-marker-alt"></i> Share
-                        </button>
+                        {% if recipient.latitude and recipient.longitude %}
+                            <button 
+                                class="btn btn-sm btn-gradient" 
+                                style="background: linear-gradient(135deg, #10b981, #059669);"
+                                onclick="showLocationModal({{ recipient.latitude }}, {{ recipient.longitude }}, '{{ recipient.name }}')"
+                                title="View location on map">
+                                <i class="fas fa-map-marked-alt"></i> View Location
+                            </button>
+                        {% else %}
+                            <button 
+                                class="btn btn-sm btn-outline-secondary" 
+                                disabled
+                                title="Location not set">
+                                <i class="fas fa-map-marker-alt"></i> No Location
+                            </button>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}

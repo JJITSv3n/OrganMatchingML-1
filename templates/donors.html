@@ -63,13 +63,21 @@
                     </td>
                     <td>{{ donor.organ_storage_hours or 'N/A' }}</td>
                     <td>
-                        <button 
-                            id="location-btn-donor-{{ donor.id }}"
-                            class="btn btn-sm btn-ghost" 
-                            onclick="shareLocation('donor', {{ donor.id }})"
-                            title="Share current location">
-                            <i class="fas fa-map-marker-alt"></i> Share
-                        </button>
+                        {% if donor.latitude and donor.longitude %}
+                            <button 
+                                class="btn btn-sm btn-gradient" 
+                                onclick="showLocationModal({{ donor.latitude }}, {{ donor.longitude }}, '{{ donor.name }}')"
+                                title="View location on map">
+                                <i class="fas fa-map-marked-alt"></i> View Location
+                            </button>
+                        {% else %}
+                            <button 
+                                class="btn btn-sm btn-outline-secondary" 
+                                disabled
+                                title="Location not set">
+                                <i class="fas fa-map-marker-alt"></i> No Location
+                            </button>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}
