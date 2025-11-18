@@ -1,7 +1,7 @@
 # OrganMatch - Organ Donation Matching Platform
 
 ## Overview
-OrganMatch is a web-based organ donation matching system designed to predict donor-recipient compatibility using Machine Learning (Random Forest). The platform assists hospitals in identifying optimal organ matches based on medical, genetic, and geographical factors. It aims to streamline the organ matching process, improve efficiency, and ultimately save lives by facilitating better compatibility predictions. The project is currently a fully functional MVP with robust authentication, real-time location features, and automatic model retraining capabilities.
+OrganMatch is a production-ready, web-based organ donation matching system designed to predict donor-recipient compatibility using Machine Learning (Random Forest). The platform assists hospitals in identifying optimal organ matches based on medical, genetic, and geographical factors. It aims to streamline the organ matching process, improve efficiency, and ultimately save lives by facilitating better compatibility predictions. The project is a fully functional application with robust authentication, real-time location features, automatic model retraining, comprehensive deployment configurations, and VS Code development optimization.
 
 ## User Preferences
 I want iterative development.
@@ -11,7 +11,15 @@ Do not make changes to the folder Z.
 Do not make changes to the file Y.
 
 ## System Architecture
-OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning.
+OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning. The project follows production-ready best practices with environment-based configuration, containerization support, and comprehensive deployment options.
+
+### Recent Changes (November 18, 2025)
+- **Production-Ready Configuration**: Added environment-based configuration management (Development, Production, Testing) with mandatory SESSION_SECRET enforcement in production
+- **VS Code Optimization**: Complete VS Code workspace setup with debug configurations, recommended extensions, and development settings
+- **Deployment Ready**: Added Docker support, Gunicorn configuration, Heroku/Railway/Render deployment files
+- **Security Hardening**: Enforced SESSION_SECRET requirement in production (raises ValueError if missing), removed insecure fallback defaults
+- **Comprehensive Documentation**: Created DEPLOYMENT_GUIDE.md, VSCODE_QUICK_START.md, and SETUP_SUMMARY.md for developers
+- **Project Structure**: Organized with proper .gitignore, .env.example, and development best practices
 
 ### UI/UX Decisions
 The application features a comprehensive design system with a purple gradient theme (#667eea → #764ba2) across all pages, incorporating glassmorphism effects for cards and panels. It uses a professional component library for consistent UI elements (e.g., glass-card, stat-card, table-modern, badge variants) and smooth animations. The design is responsive, optimized for various devices, and utilizes Segoe UI typography with Font Awesome icons.
@@ -37,11 +45,13 @@ The application features a comprehensive design system with a purple gradient th
 - **Logs Page**: Terminal-style interface displaying chronological system logs with color-coded messages, auto-refresh capability, filtering options, and database persistence.
 
 ### System Design Choices
+- **Configuration Management**: Environment-based configuration system (config.py) with separate settings for Development, Production, and Testing. Production enforces SESSION_SECRET and DATABASE_URL as mandatory.
 - **Database**: PostgreSQL database (production-ready) with Replit's built-in database service. Data persists across deployments and supports rollback. Connection pooling configured for performance (pool_recycle: 300s, pool_pre_ping: true). Falls back to SQLite for local development.
 - **Database Schema**: Separate tables for Users, Donors, Recipients, MatchHistory, and SystemLog, capturing detailed attributes including location coordinates, medical conditions, and system events.
 - **ML Feature Engineering**: Incorporates a diverse set of features for compatibility prediction, carefully selected for medical relevance and predictive power.
-- **Project Structure**: Organized into logical modules for Flask application, database models, ML components, static assets, templates, and data management.
+- **Project Structure**: Production-ready file organization with proper separation of configuration, deployment files, documentation, and source code. Includes comprehensive .gitignore for Python/Flask projects.
 - **System Logs**: Terminal-style logs page displaying chronological system events (oldest first) with color-coded messages (green=success, blue=info, yellow=warning, red=error). All logs stored in database for persistence across sessions.
+- **Security**: Mandatory SESSION_SECRET in production environment (raises error if not set), secure password hashing, CSRF protection, and proper session management.
 
 ## External Dependencies
 - **Flask 3.0.0**: Web framework
