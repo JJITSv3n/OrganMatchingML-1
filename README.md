@@ -1,8 +1,25 @@
-# OrganMatch - ML-Powered Organ Donation Matching System
+# 🫀 OrganMatch - AI-Powered Organ Donation Matching Platform
 
-A comprehensive web-based platform that uses **Machine Learning (Random Forest)** to predict donor-recipient organ compatibility, helping hospitals and medical staff make informed decisions about organ transplants.
+A sophisticated web-based organ donation matching system that uses **Machine Learning (Random Forest)** to predict donor-recipient compatibility. Built with Flask, PostgreSQL, and scikit-learn.
 
-## Features
+![Python](https://img.shields.io/badge/python-3.11+-blue.svg)
+![Flask](https://img.shields.io/badge/flask-3.0.0-green.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+
+## 📋 Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Quick Start](#quick-start)
+- [VS Code Setup](#vs-code-setup)
+- [Running the Application](#running-the-application)
+- [Deployment](#deployment)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+
+---
+
+## ✨ Features
 
 - **Individual Registration Forms**: Add donors and recipients with detailed medical information
 - **Bulk CSV Upload**: Import multiple donors/recipients at once via CSV files
@@ -23,44 +40,167 @@ A comprehensive web-based platform that uses **Machine Learning (Random Forest)*
 - **Frontend**: Bootstrap 5, Chart.js
 - **Model Explainability**: SHAP
 
-## Installation & Setup
+## 🚀 Quick Start
 
-### Development Setup
+### Prerequisites
 
-1. Install dependencies:
+- Python 3.11+
+- pip
+- PostgreSQL (for production) or SQLite (for development)
+- Git
+
+### Installation
+
+1. **Clone the repository**
+```bash
+git clone https://github.com/yourusername/organmatch.git
+cd organmatch
+```
+
+2. **Create virtual environment**
+```bash
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# macOS/Linux
+python3 -m venv venv
+source venv/bin/activate
+```
+
+3. **Install dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Run the application:
+4. **Set up environment variables**
 ```bash
-# Development mode (debug enabled)
-FLASK_DEBUG=true python app.py
+# Copy example environment file
+cp .env.example .env
+
+# Generate secret key
+python -c "import secrets; print(secrets.token_hex(32))"
+
+# Edit .env and add your secret key
 ```
 
-3. Open your browser to `http://localhost:5000`
-
-### Production Setup
-
-⚠️ **IMPORTANT**: The default configuration is for development only!
-
-For production deployment, see **[PRODUCTION_SETUP.md](PRODUCTION_SETUP.md)** for:
-- Secure SECRET_KEY configuration
-- Production WSGI server setup (Gunicorn)
-- HTTPS configuration
-- Database migration to PostgreSQL
-- Security hardening
-- Backup strategies
-
-Quick production start:
+5. **Initialize database**
 ```bash
-# Set environment variables
-export SESSION_SECRET="your-secure-random-key-here"
-export FLASK_DEBUG=false
-
-# Run with production server
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
+python -c "from app import app, db; app.app_context().push(); db.create_all()"
 ```
+
+6. **Run the application**
+```bash
+python app.py
+```
+
+7. **Access the application**
+Open your browser to: `http://localhost:5000`
+
+---
+
+## 💻 VS Code Setup
+
+### Recommended Extensions
+
+Install recommended extensions by opening the Command Palette (`Ctrl+Shift+P`) and selecting "Extensions: Show Recommended Extensions".
+
+The project includes pre-configured settings for:
+- Python development
+- Flask debugging
+- Jinja templating
+- SQLite viewing
+- Code formatting (Black)
+
+### Quick Start in VS Code
+
+1. **Open the project**
+```bash
+code .
+```
+
+2. **Select Python Interpreter**
+- Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS)
+- Type "Python: Select Interpreter"
+- Choose the interpreter from your `venv` folder
+
+3. **Run the application**
+   - Press `F5` to start debugging
+   - Or select "Flask: OrganMatch" from the Run menu
+
+4. **Access the application**
+   - Browser will open automatically to `http://localhost:5000`
+
+### Debug Configuration
+
+The project includes these debug configurations in `.vscode/launch.json`:
+- **Flask: OrganMatch** - Run the web application with debugging
+- **Python: Current File** - Run and debug any Python file
+- **Python: Train Model** - Debug the ML model training
+
+---
+
+## 🏃 Running the Application
+
+### Development Mode
+
+```bash
+# Activate virtual environment
+source venv/bin/activate  # macOS/Linux
+venv\Scripts\activate     # Windows
+
+# Run application
+python app.py
+```
+
+### Production Mode
+
+#### Using Gunicorn (Linux/macOS)
+```bash
+gunicorn --config gunicorn.conf.py app:app
+```
+
+#### Using Docker
+```bash
+docker-compose up -d
+```
+
+See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for comprehensive deployment instructions.
+
+---
+
+## 🌐 Deployment
+
+Quick deploy commands for popular platforms:
+
+**Railway**
+```bash
+railway login
+railway init
+railway up
+```
+
+**Heroku**
+```bash
+heroku create organmatch-app
+heroku addons:create heroku-postgresql:mini
+git push heroku main
+```
+
+**Docker**
+```bash
+docker-compose up -d
+```
+
+📖 **Full deployment guide**: See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for detailed instructions on deploying to:
+- Railway
+- Heroku
+- Render
+- AWS EC2
+- Digital Ocean
+- Docker
+
+---
 
 ## Features in Detail
 
