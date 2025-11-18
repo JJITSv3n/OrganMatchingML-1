@@ -17,6 +17,7 @@ OrganMatch is built using Flask for the web framework, SQLAlchemy for database O
 - **Enhanced Matches Page**: Added Donor ID and Recipient ID columns to the compatibility matches table for better identification and tracking
   - Displays donor and recipient IDs with color-coded badges (blue for donor, green for recipient)
   - Helps quickly identify specific donor-recipient pairs for follow-up actions
+  - Implemented deduplication logic to ensure each donor-recipient pair appears only once, preventing duplicate entries
 - **Interactive Location Picker**: Replaced manual latitude/longitude input fields with interactive Leaflet.js maps in donor and recipient registration forms
   - Users can click on map to set location or use "Get Current Location" button for automatic geolocation
   - Location coordinates are stored in hidden fields and displayed with visual confirmation
