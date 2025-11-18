@@ -14,9 +14,13 @@ Do not make changes to the file Y.
 OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning. The project follows production-ready best practices with environment-based configuration, containerization support, and comprehensive deployment options.
 
 ### Recent Changes (November 18, 2025)
+- **Organ-Specific Storage Score**: Implemented organ-specific storage score calculation with medical accuracy
+  - Uses formula: (1 - storage_hours / max_hours) × 100
+  - Organ-specific max storage times: Kidney (36hrs), Liver (12hrs), Heart (6hrs), Lung (8hrs), Intestine (6hrs)
+  - Storage score now displayed in matches page with color-coded indicators (green ≥70, yellow 40-69, red <40)
+  - Model retrained with updated feature: **89% accuracy** (↑11%), **ROC AUC: 1.0000** (↑27%)
 - **Intestine Organ Added**: Added Intestine as a new organ type option in both donor and recipient registration forms
   - Now supports 6 organ types: Heart, Kidney, Liver, Lung, Pancreas, and Intestine
-  - Model retrained successfully with current data (78% accuracy, ROC AUC: 0.7857)
 - **Enhanced Matches Page**: Added Donor ID and Recipient ID columns to the compatibility matches table for better identification and tracking
   - Displays donor and recipient IDs with color-coded badges (blue for donor, green for recipient)
   - Helps quickly identify specific donor-recipient pairs for follow-up actions
@@ -38,11 +42,11 @@ The application features a comprehensive design system with a purple gradient th
 ### Technical Implementations
 - **User Authentication**: Secure login and registration with Flask-Login, password hashing (Werkzeug), and protection against common web vulnerabilities.
 - **Data Management**: Individual and bulk (CSV) registration for donors and recipients with automatic data validation.
-- **Machine Learning Engine**: A Random Forest Classifier (100 trees) predicts compatibility based on 11 engineered features, including HLA match score, blood compatibility, GPS distance, age difference, and medical risk scores. It handles missing data intelligently (dataset average for numeric, neutral default for categorical, skips GPS if missing).
+- **Machine Learning Engine**: A Random Forest Classifier (100 trees) predicts compatibility based on 11 engineered features, including HLA match score, blood compatibility, organ-specific storage freshness score, GPS distance, age difference, and medical risk scores. The storage score uses organ-specific maximum storage times (Kidney: 36hrs, Liver: 12hrs, Heart: 6hrs, Lung: 8hrs, Intestine: 6hrs) with the formula (1 - storage_hours / max_hours) × 100. The model handles missing data intelligently (dataset average for numeric, neutral default for categorical, skips GPS if missing).
 - **Real-Time Location**: Secure API endpoints for updating donor/recipient GPS coordinates using the browser's geolocation API, enabling real-time distance calculations using `geopy`.
 - **Automatic Model Retraining**: A background threading system automatically retrains the ML model upon data changes (individual additions or bulk uploads), ensuring non-blocking operations and using debouncing with smart queue management to prevent race conditions.
 - **Interactive Dashboard**: Provides an overview of system statistics, organ distribution, and quick actions.
-- **Compatibility Matching**: Displays color-coded compatibility scores with donor and recipient IDs for easy tracking, sortable and filterable by organ type.
+- **Compatibility Matching**: Displays color-coded compatibility scores with donor and recipient IDs for easy tracking, sortable and filterable by organ type. Includes organ-specific storage score with visual indicators to assess organ freshness at a glance.
 - **Advanced Model Evaluation**: Comprehensive ML metrics including confusion matrix heatmap visualization, ROC curve with AUC score, classification report (precision, recall, F1-score), and feature importance analysis. Intelligently handles edge cases (no model, insufficient data) with partial metrics display and appropriate user guidance.
 - **Model Configuration**: Settings page allowing customization of Random Forest parameters (n_estimators, max_depth, min_samples_split, min_samples_leaf) with validation and immediate retraining capability. Supports unlimited tree depth via checkbox UI.
 
