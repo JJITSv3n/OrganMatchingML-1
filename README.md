@@ -166,7 +166,7 @@ gunicorn --config gunicorn.conf.py app:app
 docker-compose up -d
 ```
 
-See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for comprehensive deployment instructions.
+See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for comprehensive deployment instructions.
 
 ---
 
