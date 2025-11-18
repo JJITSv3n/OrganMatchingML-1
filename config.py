@@ -5,7 +5,7 @@ load_dotenv()
 
 class Config:
     """Base configuration"""
-    SECRET_KEY = os.environ.get('SESSION_SECRET') or 'dev-secret-key-change-in-production'
+    SECRET_KEY = os.environ.get('SESSION_SECRET')
     
     DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///organmatch.db')
     if DATABASE_URL.startswith('postgres://'):
@@ -32,14 +32,22 @@ class DevelopmentConfig(Config):
     """Development configuration"""
     DEBUG = True
     SQLALCHEMY_ECHO = False
+    
+    SECRET_KEY = os.environ.get('SESSION_SECRET') or 'dev-secret-key-ONLY-FOR-DEVELOPMENT'
 
 
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
     
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
+    SECRET_KEY = os.environ.get('SESSION_SECRET')
+    if not SECRET_KEY:
+        raise ValueError(
+            "SESSION_SECRET must be set in production. "
+            "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
+        )
     
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
     if not SQLALCHEMY_DATABASE_URI:
         raise ValueError("DATABASE_URL must be set in production")
     
@@ -52,6 +60,8 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
+    
+    SECRET_KEY = 'test-secret-key-for-testing-only'
 
 
 config = {
