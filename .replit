@@ -51,12 +51,12 @@ localPort = 39499
 externalPort = 3001
 
 [[ports]]
-localPort = 40535
-externalPort = 5000
-
-[[ports]]
 localPort = 40927
 externalPort = 3003
+
+[[ports]]
+localPort = 46227
+externalPort = 5000
 
 [deployment]
 deploymentTarget = "autoscale"

@@ -26,6 +26,7 @@ class Donor(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     age = db.Column(db.Integer, nullable=True)
+    gender = db.Column(db.String(10), nullable=True)
     blood_group = db.Column(db.String(5), nullable=True)
     organ_type = db.Column(db.String(50), nullable=False)
     bmi = db.Column(db.Float, nullable=True)
@@ -45,6 +46,7 @@ class Donor(db.Model):
             'id': self.id,
             'name': self.name,
             'age': self.age,
+            'gender': self.gender,
             'blood_group': self.blood_group,
             'organ_type': self.organ_type,
             'bmi': self.bmi,
@@ -66,6 +68,7 @@ class Recipient(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     age = db.Column(db.Integer, nullable=True)
+    gender = db.Column(db.String(10), nullable=True)
     blood_group = db.Column(db.String(5), nullable=True)
     organ_needed = db.Column(db.String(50), nullable=False)
     bmi = db.Column(db.Float, nullable=True)
@@ -83,6 +86,7 @@ class Recipient(db.Model):
             'id': self.id,
             'name': self.name,
             'age': self.age,
+            'gender': self.gender,
             'blood_group': self.blood_group,
             'organ_needed': self.organ_needed,
             'bmi': self.bmi,

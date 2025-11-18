@@ -346,6 +346,7 @@ def add_donor():
             donor = Donor(
                 name=request.form['name'],
                 age=int(request.form['age']) if request.form.get('age') else None,
+                gender=request.form.get('gender'),
                 blood_group=request.form.get('blood_group'),
                 organ_type=request.form['organ_type'],
                 bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
@@ -380,6 +381,7 @@ def add_recipient():
             recipient = Recipient(
                 name=request.form['name'],
                 age=int(request.form['age']) if request.form.get('age') else None,
+                gender=request.form.get('gender'),
                 blood_group=request.form.get('blood_group'),
                 organ_needed=request.form['organ_needed'],
                 bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
@@ -416,7 +418,7 @@ def export_donors():
     donors = Donor.query.all()
     donors_data = [donor.to_dict() for donor in donors]
     
-    donor_columns = ['id', 'name', 'age', 'blood_group', 'organ_type', 'bmi', 'hla_typing', 
+    donor_columns = ['id', 'name', 'age', 'gender', 'blood_group', 'organ_type', 'bmi', 'hla_typing', 
                      'latitude', 'longitude', 'organ_storage_hours', 'organ_size', 
                      'diabetes', 'hypertension', 'smoking', 'alcohol', 'created_at']
     
@@ -442,7 +444,7 @@ def export_recipients():
     recipients = Recipient.query.all()
     recipients_data = [recipient.to_dict() for recipient in recipients]
     
-    recipient_columns = ['id', 'name', 'age', 'blood_group', 'organ_needed', 'bmi', 'hla_typing',
+    recipient_columns = ['id', 'name', 'age', 'gender', 'blood_group', 'organ_needed', 'bmi', 'hla_typing',
                         'latitude', 'longitude', 'organ_size_needed', 
                         'diabetes', 'hypertension', 'urgency_level', 'created_at']
     
@@ -476,6 +478,7 @@ def upload():
                     donor = Donor(
                         name=row.get('name', 'Unknown'),
                         age=row.get('age'),
+                        gender=row.get('gender'),
                         blood_group=row.get('blood_group'),
                         organ_type=row.get('organ_type', 'Unknown'),
                         bmi=row.get('bmi'),
@@ -510,6 +513,7 @@ def upload():
                     recipient = Recipient(
                         name=row.get('name', 'Unknown'),
                         age=row.get('age'),
+                        gender=row.get('gender'),
                         blood_group=row.get('blood_group'),
                         organ_needed=row.get('organ_needed', 'Unknown'),
                         bmi=row.get('bmi'),

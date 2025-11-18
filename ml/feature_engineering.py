@@ -95,6 +95,21 @@ def calculate_medical_risk_score(diabetes, hypertension, smoking, alcohol):
         risk += 0.25
     return risk
 
+def calculate_gender_compatibility(donor_gender, recipient_gender):
+    if pd.isna(donor_gender) or pd.isna(recipient_gender):
+        return 0.7
+    
+    if not donor_gender or not recipient_gender or str(donor_gender).strip() == '' or str(recipient_gender).strip() == '':
+        return 0.7
+    
+    donor_gender_normalized = str(donor_gender).strip().lower()
+    recipient_gender_normalized = str(recipient_gender).strip().lower()
+    
+    if donor_gender_normalized == recipient_gender_normalized:
+        return 0.8
+    else:
+        return 0.6
+
 def log_to_db_if_available(message, level='warning', category='training'):
     """Try to log to database if Flask app context is available"""
     try:
@@ -175,6 +190,11 @@ def create_features(donors_df, recipients_df):
             )
             
             feature_dict['urgency_level'] = float(recipient.get('urgency_level', 1) or 1)
+            
+            feature_dict['gender_compatible'] = calculate_gender_compatibility(
+                donor.get('gender'),
+                recipient.get('gender')
+            )
             
             feature_dict['donor_id'] = donor['id']
             feature_dict['recipient_id'] = recipient['id']
