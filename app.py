@@ -589,9 +589,20 @@ def matches():
     predictions = predict_compatibility(donors_df, recipients_df)
     
     matches_with_details = []
+    seen_pairs = set()
+    
     for pred in predictions:
-        donor = Donor.query.get(pred['donor_id'])
-        recipient = Recipient.query.get(pred['recipient_id'])
+        donor_id = pred['donor_id']
+        recipient_id = pred['recipient_id']
+        pair_key = (donor_id, recipient_id)
+        
+        if pair_key in seen_pairs:
+            continue
+        
+        seen_pairs.add(pair_key)
+        
+        donor = Donor.query.get(donor_id)
+        recipient = Recipient.query.get(recipient_id)
         if donor and recipient:
             compatibility_score = pred['compatibility_percentage']
             matches_with_details.append({
