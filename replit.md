@@ -14,6 +14,9 @@ Do not make changes to the file Y.
 OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning. The project follows production-ready best practices with environment-based configuration, containerization support, and comprehensive deployment options.
 
 ### Recent Changes (November 18, 2025)
+- **Enhanced Matches Page**: Added Donor ID and Recipient ID columns to the compatibility matches table for better identification and tracking
+  - Displays donor and recipient IDs with color-coded badges (blue for donor, green for recipient)
+  - Helps quickly identify specific donor-recipient pairs for follow-up actions
 - **Interactive Location Picker**: Replaced manual latitude/longitude input fields with interactive Leaflet.js maps in donor and recipient registration forms
   - Users can click on map to set location or use "Get Current Location" button for automatic geolocation
   - Location coordinates are stored in hidden fields and displayed with visual confirmation
@@ -35,7 +38,7 @@ The application features a comprehensive design system with a purple gradient th
 - **Real-Time Location**: Secure API endpoints for updating donor/recipient GPS coordinates using the browser's geolocation API, enabling real-time distance calculations using `geopy`.
 - **Automatic Model Retraining**: A background threading system automatically retrains the ML model upon data changes (individual additions or bulk uploads), ensuring non-blocking operations and using debouncing with smart queue management to prevent race conditions.
 - **Interactive Dashboard**: Provides an overview of system statistics, organ distribution, and quick actions.
-- **Compatibility Matching**: Displays color-coded compatibility scores, sortable and filterable by organ type.
+- **Compatibility Matching**: Displays color-coded compatibility scores with donor and recipient IDs for easy tracking, sortable and filterable by organ type.
 - **Advanced Model Evaluation**: Comprehensive ML metrics including confusion matrix heatmap visualization, ROC curve with AUC score, classification report (precision, recall, F1-score), and feature importance analysis. Intelligently handles edge cases (no model, insufficient data) with partial metrics display and appropriate user guidance.
 - **Model Configuration**: Settings page allowing customization of Random Forest parameters (n_estimators, max_depth, min_samples_split, min_samples_leaf) with validation and immediate retraining capability. Supports unlimited tree depth via checkbox UI.
 
