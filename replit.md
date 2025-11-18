@@ -14,6 +14,9 @@ Do not make changes to the file Y.
 OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning. The project follows production-ready best practices with environment-based configuration, containerization support, and comprehensive deployment options.
 
 ### Recent Changes (November 18, 2025)
+- **Intestine Organ Added**: Added Intestine as a new organ type option in both donor and recipient registration forms
+  - Now supports 6 organ types: Heart, Kidney, Liver, Lung, Pancreas, and Intestine
+  - Model retrained successfully with current data (78% accuracy, ROC AUC: 0.7857)
 - **Enhanced Matches Page**: Added Donor ID and Recipient ID columns to the compatibility matches table for better identification and tracking
   - Displays donor and recipient IDs with color-coded badges (blue for donor, green for recipient)
   - Helps quickly identify specific donor-recipient pairs for follow-up actions
