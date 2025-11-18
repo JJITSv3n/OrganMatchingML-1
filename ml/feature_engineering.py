@@ -56,22 +56,32 @@ def calculate_gps_distance(donor_lat, donor_lon, recipient_lat, recipient_lon):
     except:
         return np.nan
 
-def calculate_organ_freshness_score(storage_hours):
+def calculate_organ_freshness_score(storage_hours, organ_type):
+    max_storage_times = {
+        'Kidney': 36,
+        'Liver': 12,
+        'Heart': 6,
+        'Lung': 8,
+        'Intestine': 6
+    }
+    
     if pd.isna(storage_hours):
-        return 0.5
+        return 0
+    
+    if not organ_type or str(organ_type).strip() == '':
+        return 0
+    
+    organ_type_normalized = str(organ_type).strip().capitalize()
+    
+    if organ_type_normalized not in max_storage_times:
+        return 0
     
     storage_hours = float(storage_hours)
+    max_hours = max_storage_times[organ_type_normalized]
     
-    if storage_hours <= 4:
-        return 1.0
-    elif storage_hours <= 8:
-        return 0.8
-    elif storage_hours <= 12:
-        return 0.6
-    elif storage_hours <= 24:
-        return 0.4
-    else:
-        return 0.2
+    score = (1 - storage_hours / max_hours) * 100
+    
+    return max(0, min(100, score))
 
 def calculate_medical_risk_score(diabetes, hypertension, smoking, alcohol):
     risk = 0
@@ -119,7 +129,8 @@ def create_features(donors_df, recipients_df):
             )
             
             feature_dict['organ_freshness_score'] = calculate_organ_freshness_score(
-                donor.get('organ_storage_hours')
+                donor.get('organ_storage_hours'),
+                donor['organ_type']
             )
             
             feature_dict['gps_distance_km'] = calculate_gps_distance(

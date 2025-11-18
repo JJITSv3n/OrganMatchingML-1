@@ -7,6 +7,7 @@ import pandas as pd
 from models import db, Donor, Recipient, User, MatchHistory, SystemLog
 from ml.train_model import train_model, load_model, get_feature_importance, get_model_metrics, get_model_config, save_model_config
 from ml.predict_model import predict_compatibility, get_best_matches
+from ml.feature_engineering import calculate_organ_freshness_score
 from sqlalchemy import func
 import warnings
 import threading
@@ -605,10 +606,15 @@ def matches():
         recipient = Recipient.query.get(recipient_id)
         if donor and recipient:
             compatibility_score = pred['compatibility_percentage']
+            storage_score = calculate_organ_freshness_score(
+                donor.organ_storage_hours,
+                donor.organ_type
+            )
             matches_with_details.append({
                 'donor': donor,
                 'recipient': recipient,
-                'compatibility': compatibility_score
+                'compatibility': compatibility_score,
+                'storage_score': round(storage_score, 1)
             })
             
             if compatibility_score >= 50:
