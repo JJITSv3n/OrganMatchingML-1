@@ -83,13 +83,11 @@ organmatch.db
 .DS_Store
 Thumbs.db
 
-# Replit specific
-.replit
+# Replit specific (keep .replit and replit.nix for deployment)
 .upm
 .breakpoints
 .config/
 .cache/
-replit.nix
 poetry.lock
 
 # Logs
