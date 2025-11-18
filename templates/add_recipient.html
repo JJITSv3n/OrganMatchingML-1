@@ -3,6 +3,22 @@
 {% block title %}Add Recipient - OrganMatch{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+    #recipientMap {
+        height: 400px;
+        width: 100%;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+    .location-info {
+        background: rgba(16, 185, 129, 0.1);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+    }
+</style>
 <div class="row justify-content-center">
     <div class="col-lg-10">
         <div class="page-header">
@@ -94,21 +110,29 @@
                     <i class="fas fa-map-marker-alt"></i> Location Information
                 </h3>
                 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label">Latitude</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-globe"></i></span>
-                            <input type="number" class="form-control" name="latitude" step="0.0001" placeholder="e.g., 40.7128">
+                <div class="mb-4">
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-info-circle"></i> Click on the map to set your location, or use the button below to get your current location.
+                    </p>
+                    
+                    <button type="button" class="btn btn-gradient mb-3" style="background: linear-gradient(135deg, #10b981, #059669);" id="getCurrentLocation">
+                        <i class="fas fa-crosshairs"></i> Get Current Location
+                    </button>
+                    
+                    <div id="recipientMap"></div>
+                    
+                    <div class="location-info" id="locationInfo" style="display: none;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-map-pin text-success me-2"></i>
+                            <div>
+                                <strong>Selected Location:</strong><br>
+                                <span id="coordsDisplay">No location selected</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Longitude</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-globe"></i></span>
-                            <input type="number" class="form-control" name="longitude" step="0.0001" placeholder="e.g., -74.0060">
-                        </div>
-                    </div>
+                    
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
                 </div>
                 
                 <h3 class="section-title">
@@ -172,4 +196,64 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let recipientMap;
+    let marker;
+    
+    function initMap() {
+        recipientMap = L.map('recipientMap').setView([20, 0], 2);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(recipientMap);
+        
+        recipientMap.on('click', function(e) {
+            setLocation(e.latlng.lat, e.latlng.lng);
+        });
+    }
+    
+    function setLocation(lat, lng) {
+        if (marker) {
+            recipientMap.removeLayer(marker);
+        }
+        
+        marker = L.marker([lat, lng]).addTo(recipientMap);
+        recipientMap.setView([lat, lng], 13);
+        
+        document.getElementById('latitude').value = lat.toFixed(6);
+        document.getElementById('longitude').value = lng.toFixed(6);
+        
+        document.getElementById('locationInfo').style.display = 'block';
+        document.getElementById('coordsDisplay').textContent = 
+            `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+    }
+    
+    document.getElementById('getCurrentLocation').addEventListener('click', function() {
+        if (navigator.geolocation) {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting location...';
+            this.disabled = true;
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setLocation(position.coords.latitude, position.coords.longitude);
+                    this.innerHTML = '<i class="fas fa-crosshairs"></i> Get Current Location';
+                    this.disabled = false;
+                },
+                (error) => {
+                    alert('Unable to retrieve your location. Please click on the map to set your location manually.');
+                    this.innerHTML = '<i class="fas fa-crosshairs"></i> Get Current Location';
+                    this.disabled = false;
+                }
+            );
+        } else {
+            alert('Geolocation is not supported by your browser. Please click on the map to set your location manually.');
+        }
+    });
+    
+    initMap();
+});
+</script>
 {% endblock %}

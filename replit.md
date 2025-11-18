@@ -14,6 +14,10 @@ Do not make changes to the file Y.
 OrganMatch is built using Flask for the web framework, SQLAlchemy for database ORM, and scikit-learn for machine learning. The project follows production-ready best practices with environment-based configuration, containerization support, and comprehensive deployment options.
 
 ### Recent Changes (November 18, 2025)
+- **Interactive Location Picker**: Replaced manual latitude/longitude input fields with interactive Leaflet.js maps in donor and recipient registration forms
+  - Users can click on map to set location or use "Get Current Location" button for automatic geolocation
+  - Location coordinates are stored in hidden fields and displayed with visual confirmation
+  - Removed latitude/longitude column from donors and recipients table views for cleaner UI
 - **Production-Ready Configuration**: Added environment-based configuration management (Development, Production, Testing) with mandatory SESSION_SECRET enforcement in production
 - **VS Code Optimization**: Complete VS Code workspace setup with debug configurations, recommended extensions, and development settings
 - **Deployment Ready**: Added Docker support, Gunicorn configuration, Heroku/Railway/Render deployment files
@@ -37,9 +41,9 @@ The application features a comprehensive design system with a purple gradient th
 
 ### Feature Specifications
 - **Login/Registration**: Secure authentication flows with protected redirects and session management.
-- **Donor/Recipient Forms**: Comprehensive forms for capturing medical, genetic, and geographical data.
+- **Donor/Recipient Forms**: Comprehensive forms for capturing medical, genetic, and geographical data with interactive map-based location picker.
 - **CSV Bulk Upload**: Facilitates large-scale data imports with template provision and validation.
-- **Location Sharing**: One-click GPS updates and a dedicated page to view geodesic distances between all donor-recipient pairs, categorized by proximity.
+- **Location Sharing**: Interactive map-based location selection using Leaflet.js with "Get Current Location" button and manual map clicking. Dedicated page to view geodesic distances between all donor-recipient pairs, categorized by proximity.
 - **Evaluate Page**: Interactive visualizations of ML performance metrics with Chart.js integration for confusion matrix heatmaps and ROC curves. Displays all available metrics based on data availability (stats cards, advanced metrics, feature importance always shown when model exists).
 - **Settings Page**: User-friendly interface for adjusting Random Forest hyperparameters with real-time validation, unlimited depth option, and one-click retraining that triggers background model updates.
 - **Logs Page**: Terminal-style interface displaying chronological system logs with color-coded messages, auto-refresh capability, filtering options, and database persistence.
@@ -65,6 +69,7 @@ The application features a comprehensive design system with a purple gradient th
 - **Bootstrap 5**: Frontend UI framework
 - **Chart.js**: Data visualization library
 - **Font Awesome**: Icon library
+- **Leaflet.js 1.9.4**: Interactive map library for location selection
 
 ## Running the Project
 

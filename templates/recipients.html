@@ -39,7 +39,6 @@
                     <th>Organ Needed</th>
                     <th>BMI</th>
                     <th>HLA Typing</th>
-                    <th>Location</th>
                     <th>Urgency</th>
                     <th>Actions</th>
                 </tr>
@@ -54,13 +53,6 @@
                     <td><span class="badge-success">{{ recipient.organ_needed }}</span></td>
                     <td>{{ recipient.bmi or 'N/A' }}</td>
                     <td class="text-truncate" style="max-width: 150px;">{{ recipient.hla_typing or 'N/A' }}</td>
-                    <td>
-                        {% if recipient.latitude and recipient.longitude %}
-                            <i class="fas fa-map-marker-alt text-success"></i> {{ "%.2f"|format(recipient.latitude) }}, {{ "%.2f"|format(recipient.longitude) }}
-                        {% else %}
-                            <span class="text-muted">N/A</span>
-                        {% endif %}
-                    </td>
                     <td>
                         {% if recipient.urgency_level == 4 %}
                             <span class="badge-danger">Critical (4)</span>
@@ -95,7 +87,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="10" class="text-center text-muted py-5">
+                    <td colspan="9" class="text-center text-muted py-5">
                         <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
                         <h5>No recipients found</h5>
                         <p><a href="{{ url_for('add_recipient') }}" class="btn btn-gradient mt-2" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-plus"></i> Add your first recipient</a></p>
