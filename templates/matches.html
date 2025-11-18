@@ -15,9 +15,11 @@
         <table class="table table-modern">
             <thead>
                 <tr>
+                    <th>Donor ID</th>
                     <th>Donor</th>
                     <th>Donor Organ</th>
                     <th>Donor Blood</th>
+                    <th>Recipient ID</th>
                     <th>Recipient</th>
                     <th>Recipient Organ</th>
                     <th>Recipient Blood</th>
@@ -27,9 +29,11 @@
             <tbody>
                 {% for match in matches %}
                 <tr>
+                    <td><span class="badge-info">#{{ match.donor.id }}</span></td>
                     <td><strong>{{ match.donor.name }}</strong></td>
                     <td><span class="badge-info">{{ match.donor.organ_type }}</span></td>
                     <td><span class="badge-danger">{{ match.donor.blood_group or 'N/A' }}</span></td>
+                    <td><span class="badge-success">#{{ match.recipient.id }}</span></td>
                     <td><strong>{{ match.recipient.name }}</strong></td>
                     <td><span class="badge-success">{{ match.recipient.organ_needed }}</span></td>
                     <td><span class="badge-danger">{{ match.recipient.blood_group or 'N/A' }}</span></td>
@@ -45,7 +49,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-5">
+                    <td colspan="9" class="text-center text-muted py-5">
                         <i class="fas fa-link fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
                         <h5>No matches found</h5>
                         <p class="text-muted">Please ensure you have both donors and recipients in the system.</p>
