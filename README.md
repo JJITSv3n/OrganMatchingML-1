@@ -14,6 +14,7 @@ A sophisticated web-based organ donation matching system that uses **Machine Lea
 - [VS Code Setup](#vs-code-setup)
 - [Running the Application](#running-the-application)
 - [Deployment](#deployment)
+- [Documentation](#-documentation)
 - [Project Structure](#project-structure)
 - [Contributing](#contributing)
 
@@ -192,7 +193,14 @@ git push heroku main
 docker-compose up -d
 ```
 
-📖 **Full deployment guide**: See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for detailed instructions on deploying to:
+**Replit (Recommended for Quick Deploy)**
+- Already configured with Autoscale deployment
+- Just click the "Deploy" button in the Replit interface
+- Database and secrets automatically managed
+- See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for details
+
+📖 **Full deployment guide**: See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for detailed instructions on deploying to:
+- Replit (easiest, recommended)
 - Railway
 - Heroku
 - Render
@@ -243,21 +251,37 @@ The system automatically handles missing values with robust fallback logic:
 - Medical conditions: Assumes no condition (0)
 - **Critical**: All numeric features are guaranteed to have valid values before ML training/prediction, preventing crashes on incomplete datasets
 
+## 📚 Documentation
+
+Comprehensive documentation is available in the **[docs/](docs/)** folder:
+
+- **[Quick Start Guide](docs/QUICK_START.md)** - Get running in 5 minutes
+- **[VS Code Setup](docs/VSCODE_SETUP.md)** - Complete VS Code development setup
+- **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Deploy to production
+- **[Developer Handover](docs/DEVELOPER_HANDOVER.md)** - Complete technical guide
+- **[Feature Documentation](docs/VIEW_LOCATION_FEATURE.md)** - Location tracking features
+
+See [docs/README.md](docs/README.md) for the complete documentation index.
+
+---
+
 ## Project Structure
 
 ```
 OrganMatch/
 ├── app.py                      # Main Flask application
 ├── models.py                   # Database models
+├── config.py                   # Environment configuration
 ├── requirements.txt            # Python dependencies
-├── ml/
+├── .env.example                # Environment variables template
+├── ml/                         # Machine learning modules
 │   ├── feature_engineering.py  # Feature calculation
 │   ├── train_model.py         # Model training
 │   └── predict_model.py       # Prediction engine
-├── data/
+├── data/                       # Sample datasets
 │   ├── donors_sample.csv      # Sample donor data
 │   └── recipients_sample.csv  # Sample recipient data
-├── templates/                  # HTML templates
+├── templates/                  # HTML Jinja templates
 │   ├── base.html
 │   ├── dashboard.html
 │   ├── add_donor.html
@@ -267,8 +291,13 @@ OrganMatch/
 │   ├── matches.html
 │   ├── upload.html
 │   └── evaluate.html
+├── static/                     # Static assets
+│   ├── css/
+│   └── js/
 ├── models/                     # Trained ML models
-└── uploads/                    # CSV upload storage
+├── uploads/                    # CSV upload storage
+├── docs/                       # Comprehensive documentation
+└── .vscode/                    # VS Code configuration
 ```
 
 ## API Endpoints

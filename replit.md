@@ -66,7 +66,109 @@ The application features a comprehensive design system with a purple gradient th
 - **Chart.js**: Data visualization library
 - **Font Awesome**: Icon library
 
+## Running the Project
+
+### On Replit (Current Platform)
+The project is already configured and running on Replit!
+
+**Development Mode (Current):**
+- The workflow "OrganMatch Web Server" runs `python app.py`
+- Access the app via the webview at the top of your screen
+- Database: SQLite (development) or PostgreSQL (if configured)
+- All changes are auto-saved and version controlled
+
+**Deploy to Production:**
+1. Click the **"Deploy"** button in the Replit interface
+2. The app is configured for **Autoscale** deployment (optimal for web apps)
+3. Production uses Gunicorn with 4 workers for better performance
+4. Set `SESSION_SECRET` in Replit Secrets before deploying
+5. Optionally configure PostgreSQL database for production
+
+**Important Replit Settings:**
+- Port: 5000 (already configured)
+- Database: PostgreSQL recommended for production
+- Secrets: Add `SESSION_SECRET` via Replit Secrets tool
+- Deployment type: Autoscale (already configured)
+
+### On VS Code (Local Development)
+
+**Quick Setup (3 Steps):**
+See [docs/VSCODE_QUICK_START.md](docs/VSCODE_QUICK_START.md) for detailed guide.
+
+1. **Create Virtual Environment**
+   ```bash
+   # Windows
+   python -m venv venv
+   venv\Scripts\activate
+   
+   # macOS/Linux
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+
+2. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Set Up Environment**
+   ```bash
+   # Copy environment template
+   cp .env.example .env
+   
+   # Generate secret key
+   python -c "import secrets; print(secrets.token_hex(32))"
+   
+   # Edit .env and paste the generated key as SESSION_SECRET
+   ```
+
+4. **Run the Application**
+   ```bash
+   # Option 1: Direct run
+   python app.py
+   
+   # Option 2: Use startup scripts
+   # Windows: run.bat
+   # macOS/Linux: ./run.sh
+   
+   # Option 3: Use VS Code debugger
+   # Press F5 (launch configuration already set up)
+   ```
+
+5. **Access the App**
+   Open browser to: http://localhost:5000
+
+**VS Code Features Already Configured:**
+- ✅ Python debugging (F5 to start)
+- ✅ Jinja template syntax highlighting
+- ✅ Code formatting (autopep8)
+- ✅ Recommended extensions list
+- ✅ Environment variables support
+- ✅ SQLite database viewer
+
+**Helpful VS Code Commands:**
+- `F5` - Start debugging
+- `Ctrl+Shift+P` → "Python: Select Interpreter" - Choose venv
+- `Ctrl+Shift+P` → "SQLite: Open Database" - View database
+
 ## Deployment Notes
 - **Database**: Uses PostgreSQL (DATABASE_URL) in production, SQLite fallback for development
 - **Migration**: `migrate_to_postgres.py` script available to migrate existing SQLite data to PostgreSQL with full ID/timestamp preservation and foreign key integrity
 - **Data Persistence**: All data (users, donors, recipients, matches, logs) persists across deployments via PostgreSQL
+- **Replit Deployment**: Configured for Autoscale with Gunicorn (4 workers, 120s timeout)
+- **Production Server**: Uses Gunicorn instead of Flask dev server for better performance
+- **Environment Variables**: Use Replit Secrets on Replit, .env file for local development
+
+## File Structure Best Practices
+The project follows production-ready file organization:
+- `app.py` - Main application entry point
+- `config.py` - Environment-based configuration
+- `models.py` - Database models
+- `ml/` - Machine learning modules (isolated and reusable)
+- `templates/` - HTML templates (Jinja2)
+- `static/` - CSS, JavaScript, images
+- `data/` - Sample data for testing
+- `docs/` - Comprehensive documentation
+- `.vscode/` - VS Code workspace configuration
+- `.env.example` - Environment template (never commit .env)
+- `.gitignore` - Properly excludes sensitive and generated files
