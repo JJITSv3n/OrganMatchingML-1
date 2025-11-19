@@ -15,7 +15,9 @@
         <table class="table table-modern" style="font-size: 0.9rem;">
             <thead>
                 <tr>
+                    <th>Donor ID</th>
                     <th>Donor Name</th>
+                    <th>Recipient ID</th>
                     <th>Recipient Name</th>
                     <th>Blood Compatible</th>
                     <th>HLA Match</th>
@@ -30,7 +32,9 @@
             <tbody>
                 {% for match in matches %}
                 <tr>
+                    <td class="text-center"><span class="badge bg-primary">D-{{ match.donor.id }}</span></td>
                     <td><strong>{{ match.donor.name }}</strong><br><small class="text-muted">{{ match.donor.blood_group }} | {{ match.donor.organ_type }}</small></td>
+                    <td class="text-center"><span class="badge bg-success">R-{{ match.recipient.id }}</span></td>
                     <td><strong>{{ match.recipient.name }}</strong><br><small class="text-muted">{{ match.recipient.blood_group }} | {{ match.recipient.organ_needed }}</small></td>
                     <td class="text-center">
                         {% if match.blood_group_compatible == 1 %}
@@ -58,12 +62,12 @@
                         {% endif %}
                     </td>
                     <td class="text-center">
-                        {% if match.urgency_level >= 3 %}
-                            <span class="badge bg-danger">{{ match.urgency_level }}/4</span>
-                        {% elif match.urgency_level >= 2 %}
-                            <span class="badge bg-warning">{{ match.urgency_level }}/4</span>
+                        {% if match.urgency_level >= 8 %}
+                            <span class="badge bg-danger">{{ match.urgency_level }}/10</span>
+                        {% elif match.urgency_level >= 5 %}
+                            <span class="badge bg-warning">{{ match.urgency_level }}/10</span>
                         {% else %}
-                            <span class="badge bg-info">{{ match.urgency_level }}/4</span>
+                            <span class="badge bg-info">{{ match.urgency_level }}/10</span>
                         {% endif %}
                     </td>
                     <td><small>{{ match.donor_medical_conditions }}</small></td>
@@ -87,7 +91,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="10" class="text-center text-muted py-5">
+                    <td colspan="12" class="text-center text-muted py-5">
                         <i class="fas fa-link fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
                         <h5>No matches found</h5>
                         <p class="text-muted">Please ensure you have both donors and recipients in the system.</p>
