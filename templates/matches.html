@@ -7,34 +7,48 @@
     <h1 class="page-title">
         <i class="fas fa-link" style="background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i> Compatibility Matches
     </h1>
-    <p class="page-subtitle">ML-predicted donor-recipient compatibility scores powered by Random Forest algorithm</p>
+    <p class="page-subtitle">Comprehensive donor-recipient compatibility analysis with detailed scoring</p>
 </div>
 
 <div class="glass-card mb-4">
     <div class="table-responsive">
-        <table class="table table-modern">
+        <table class="table table-modern" style="font-size: 0.9rem;">
             <thead>
                 <tr>
-                    <th>Donor ID</th>
-                    <th>Donor</th>
-                    <th>Donor Organ</th>
-                    <th>Donor Blood</th>
+                    <th>Donor Name</th>
+                    <th>Recipient Name</th>
+                    <th>Blood Compatible</th>
+                    <th>HLA Match</th>
                     <th>Storage Score</th>
-                    <th>Recipient ID</th>
-                    <th>Recipient</th>
-                    <th>Recipient Organ</th>
-                    <th>Recipient Blood</th>
-                    <th>Compatibility</th>
+                    <th>Urgency</th>
+                    <th>Donor Conditions</th>
+                    <th>Recipient Conditions</th>
+                    <th>Distance</th>
+                    <th>Final Match</th>
                 </tr>
             </thead>
             <tbody>
                 {% for match in matches %}
                 <tr>
-                    <td><span class="badge-info">#{{ match.donor.id }}</span></td>
-                    <td><strong>{{ match.donor.name }}</strong></td>
-                    <td><span class="badge-info">{{ match.donor.organ_type }}</span></td>
-                    <td><span class="badge-danger">{{ match.donor.blood_group or 'N/A' }}</span></td>
-                    <td>
+                    <td><strong>{{ match.donor.name }}</strong><br><small class="text-muted">{{ match.donor.blood_group }} | {{ match.donor.organ_type }}</small></td>
+                    <td><strong>{{ match.recipient.name }}</strong><br><small class="text-muted">{{ match.recipient.blood_group }} | {{ match.recipient.organ_needed }}</small></td>
+                    <td class="text-center">
+                        {% if match.blood_group_compatible == 1 %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Yes</span>
+                        {% else %}
+                            <span class="badge bg-danger"><i class="fas fa-times"></i> No</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if match.hla_match_score >= 75 %}
+                            <span class="compatibility-high"><i class="fas fa-dna"></i> {{ match.hla_match_score }}%</span>
+                        {% elif match.hla_match_score >= 50 %}
+                            <span class="compatibility-medium"><i class="fas fa-dna"></i> {{ match.hla_match_score }}%</span>
+                        {% else %}
+                            <span class="compatibility-low"><i class="fas fa-dna"></i> {{ match.hla_match_score }}%</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
                         {% if match.storage_score >= 70 %}
                             <span class="compatibility-high"><i class="fas fa-snowflake"></i> {{ match.storage_score }}</span>
                         {% elif match.storage_score >= 40 %}
@@ -43,17 +57,31 @@
                             <span class="compatibility-low"><i class="fas fa-exclamation-triangle"></i> {{ match.storage_score }}</span>
                         {% endif %}
                     </td>
-                    <td><span class="badge-success">#{{ match.recipient.id }}</span></td>
-                    <td><strong>{{ match.recipient.name }}</strong></td>
-                    <td><span class="badge-success">{{ match.recipient.organ_needed }}</span></td>
-                    <td><span class="badge-danger">{{ match.recipient.blood_group or 'N/A' }}</span></td>
-                    <td>
-                        {% if match.compatibility >= 80 %}
-                            <span class="compatibility-high"><i class="fas fa-check-circle"></i> {{ match.compatibility }}%</span>
-                        {% elif match.compatibility >= 50 %}
-                            <span class="compatibility-medium"><i class="fas fa-exclamation-circle"></i> {{ match.compatibility }}%</span>
+                    <td class="text-center">
+                        {% if match.urgency_level >= 3 %}
+                            <span class="badge bg-danger">{{ match.urgency_level }}/4</span>
+                        {% elif match.urgency_level >= 2 %}
+                            <span class="badge bg-warning">{{ match.urgency_level }}/4</span>
                         {% else %}
-                            <span class="compatibility-low"><i class="fas fa-times-circle"></i> {{ match.compatibility }}%</span>
+                            <span class="badge bg-info">{{ match.urgency_level }}/4</span>
+                        {% endif %}
+                    </td>
+                    <td><small>{{ match.donor_medical_conditions }}</small></td>
+                    <td><small>{{ match.recipient_medical_conditions }}</small></td>
+                    <td class="text-center">
+                        {% if match.distance_km %}
+                            <small><i class="fas fa-map-marker-alt"></i> {{ match.distance_km }} km</small>
+                        {% else %}
+                            <small class="text-muted">N/A</small>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if match.compatibility >= 80 %}
+                            <span class="compatibility-high" style="font-size: 1.1rem;"><i class="fas fa-check-circle"></i> {{ match.compatibility }}%</span>
+                        {% elif match.compatibility >= 50 %}
+                            <span class="compatibility-medium" style="font-size: 1.1rem;"><i class="fas fa-exclamation-circle"></i> {{ match.compatibility }}%</span>
+                        {% else %}
+                            <span class="compatibility-low" style="font-size: 1.1rem;"><i class="fas fa-times-circle"></i> {{ match.compatibility }}%</span>
                         {% endif %}
                     </td>
                 </tr>
