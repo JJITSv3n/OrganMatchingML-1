@@ -345,12 +345,12 @@ def add_donor():
         try:
             donor = Donor(
                 name=request.form['name'],
-                age=int(request.form['age']) if request.form.get('age') else None,
-                gender=request.form.get('gender'),
-                blood_group=request.form.get('blood_group'),
+                age=int(request.form['age']),
+                gender=request.form['gender'],
+                blood_group=request.form['blood_group'],
                 organ_type=request.form['organ_type'],
                 bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
-                hla_typing=request.form.get('hla_typing'),
+                hla_typing=request.form['hla_typing'],
                 latitude=float(request.form['latitude']) if request.form.get('latitude') else None,
                 longitude=float(request.form['longitude']) if request.form.get('longitude') else None,
                 organ_storage_hours=float(request.form['organ_storage_hours']) if request.form.get('organ_storage_hours') else None,
@@ -380,12 +380,12 @@ def add_recipient():
         try:
             recipient = Recipient(
                 name=request.form['name'],
-                age=int(request.form['age']) if request.form.get('age') else None,
-                gender=request.form.get('gender'),
-                blood_group=request.form.get('blood_group'),
+                age=int(request.form['age']),
+                gender=request.form['gender'],
+                blood_group=request.form['blood_group'],
                 organ_needed=request.form['organ_needed'],
                 bmi=float(request.form['bmi']) if request.form.get('bmi') else None,
-                hla_typing=request.form.get('hla_typing'),
+                hla_typing=request.form['hla_typing'],
                 latitude=float(request.form['latitude']) if request.form.get('latitude') else None,
                 longitude=float(request.form['longitude']) if request.form.get('longitude') else None,
                 organ_size_needed=float(request.form['organ_size_needed']) if request.form.get('organ_size_needed') else None,
@@ -475,22 +475,30 @@ def upload():
                 count = 0
                 donor_objects = []
                 for _, row in df.iterrows():
+                    age = int(row['age']) if pd.notna(row.get('age')) else None
+                    gender = row['gender'] if pd.notna(row.get('gender')) else None
+                    blood_group = row['blood_group'] if pd.notna(row.get('blood_group')) else None
+                    hla_typing = row['hla_typing'] if pd.notna(row.get('hla_typing')) else None
+                    
+                    if age is None or gender is None or blood_group is None or hla_typing is None:
+                        continue
+                    
                     donor = Donor(
                         name=row.get('name', 'Unknown'),
-                        age=row.get('age'),
-                        gender=row.get('gender'),
-                        blood_group=row.get('blood_group'),
+                        age=age,
+                        gender=gender,
+                        blood_group=blood_group,
                         organ_type=row.get('organ_type', 'Unknown'),
-                        bmi=row.get('bmi'),
-                        hla_typing=row.get('hla_typing'),
-                        latitude=row.get('latitude'),
-                        longitude=row.get('longitude'),
-                        organ_storage_hours=row.get('organ_storage_hours'),
-                        organ_size=row.get('organ_size'),
-                        diabetes=row.get('diabetes', 0),
-                        hypertension=row.get('hypertension', 0),
-                        smoking=row.get('smoking', 0),
-                        alcohol=row.get('alcohol', 0)
+                        bmi=float(row['bmi']) if pd.notna(row.get('bmi')) else None,
+                        hla_typing=hla_typing,
+                        latitude=float(row['latitude']) if pd.notna(row.get('latitude')) else None,
+                        longitude=float(row['longitude']) if pd.notna(row.get('longitude')) else None,
+                        organ_storage_hours=float(row['organ_storage_hours']) if pd.notna(row.get('organ_storage_hours')) else None,
+                        organ_size=float(row['organ_size']) if pd.notna(row.get('organ_size')) else None,
+                        diabetes=int(row.get('diabetes', 0)),
+                        hypertension=int(row.get('hypertension', 0)),
+                        smoking=int(row.get('smoking', 0)),
+                        alcohol=int(row.get('alcohol', 0))
                     )
                     db.session.add(donor)
                     donor_objects.append(donor)
@@ -510,20 +518,28 @@ def upload():
                 count = 0
                 recipient_objects = []
                 for _, row in df.iterrows():
+                    age = int(row['age']) if pd.notna(row.get('age')) else None
+                    gender = row['gender'] if pd.notna(row.get('gender')) else None
+                    blood_group = row['blood_group'] if pd.notna(row.get('blood_group')) else None
+                    hla_typing = row['hla_typing'] if pd.notna(row.get('hla_typing')) else None
+                    
+                    if age is None or gender is None or blood_group is None or hla_typing is None:
+                        continue
+                    
                     recipient = Recipient(
                         name=row.get('name', 'Unknown'),
-                        age=row.get('age'),
-                        gender=row.get('gender'),
-                        blood_group=row.get('blood_group'),
+                        age=age,
+                        gender=gender,
+                        blood_group=blood_group,
                         organ_needed=row.get('organ_needed', 'Unknown'),
-                        bmi=row.get('bmi'),
-                        hla_typing=row.get('hla_typing'),
-                        latitude=row.get('latitude'),
-                        longitude=row.get('longitude'),
-                        organ_size_needed=row.get('organ_size_needed'),
-                        diabetes=row.get('diabetes', 0),
-                        hypertension=row.get('hypertension', 0),
-                        urgency_level=row.get('urgency_level', 1)
+                        bmi=float(row['bmi']) if pd.notna(row.get('bmi')) else None,
+                        hla_typing=hla_typing,
+                        latitude=float(row['latitude']) if pd.notna(row.get('latitude')) else None,
+                        longitude=float(row['longitude']) if pd.notna(row.get('longitude')) else None,
+                        organ_size_needed=float(row['organ_size_needed']) if pd.notna(row.get('organ_size_needed')) else None,
+                        diabetes=int(row.get('diabetes', 0)),
+                        hypertension=int(row.get('hypertension', 0)),
+                        urgency_level=int(row.get('urgency_level', 1))
                     )
                     db.session.add(recipient)
                     recipient_objects.append(recipient)
