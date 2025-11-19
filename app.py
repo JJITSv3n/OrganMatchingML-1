@@ -626,15 +626,39 @@ def matches():
         recipient = Recipient.query.get(recipient_id)
         if donor and recipient:
             compatibility_score = pred['compatibility_percentage']
-            storage_score = calculate_organ_freshness_score(
-                donor.organ_storage_hours,
-                donor.organ_type
-            )
+            
+            donor_medical_conditions = []
+            if donor.diabetes:
+                donor_medical_conditions.append('Diabetes')
+            if donor.hypertension:
+                donor_medical_conditions.append('Hypertension')
+            if donor.smoking:
+                donor_medical_conditions.append('Smoking')
+            if donor.alcohol:
+                donor_medical_conditions.append('Alcohol')
+            
+            recipient_medical_conditions = []
+            if recipient.diabetes:
+                recipient_medical_conditions.append('Diabetes')
+            if recipient.hypertension:
+                recipient_medical_conditions.append('Hypertension')
+            
+            donor_location = f"{donor.latitude:.2f}, {donor.longitude:.2f}" if donor.latitude and donor.longitude else "N/A"
+            recipient_location = f"{recipient.latitude:.2f}, {recipient.longitude:.2f}" if recipient.latitude and recipient.longitude else "N/A"
+            
             matches_with_details.append({
                 'donor': donor,
                 'recipient': recipient,
                 'compatibility': compatibility_score,
-                'storage_score': round(storage_score, 1)
+                'hla_match_score': pred.get('hla_match_score', 0),
+                'blood_group_compatible': pred.get('blood_group_compatible', 0),
+                'storage_score': pred.get('organ_freshness_score', 0),
+                'urgency_level': pred.get('urgency_level', 1),
+                'distance_km': pred.get('gps_distance_km'),
+                'donor_medical_conditions': ', '.join(donor_medical_conditions) if donor_medical_conditions else 'None',
+                'recipient_medical_conditions': ', '.join(recipient_medical_conditions) if recipient_medical_conditions else 'None',
+                'donor_location': donor_location,
+                'recipient_location': recipient_location
             })
             
             if compatibility_score >= 50:
