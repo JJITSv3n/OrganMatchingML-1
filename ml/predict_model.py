@@ -38,7 +38,14 @@ def predict_compatibility(donors_df, recipients_df, model_path='models/random_fo
         results.append({
             'donor_id': int(row['donor_id']),
             'recipient_id': int(row['recipient_id']),
-            'compatibility_percentage': round(float(compatibility_percentage[i]), 2)
+            'compatibility_percentage': round(float(compatibility_percentage[i]), 2),
+            'hla_match_score': round(float(row.get('hla_match_score', 0)) * 100, 1),
+            'blood_group_compatible': int(row.get('blood_group_compatible', 0)),
+            'organ_freshness_score': round(float(row.get('organ_freshness_score', 0)), 1),
+            'urgency_level': int(row.get('urgency_level', 1)),
+            'gps_distance_km': round(float(row.get('gps_distance_km', 0)), 1) if not pd.isna(row.get('gps_distance_km')) else None,
+            'donor_medical_risk': round(float(row.get('donor_medical_risk', 0)) * 100, 1),
+            'recipient_medical_risk': round(float(row.get('recipient_medical_risk', 0)) * 100, 1)
         })
     
     results.sort(key=lambda x: x['compatibility_percentage'], reverse=True)
