@@ -23,17 +23,19 @@ The application features a comprehensive design system with a purple gradient th
 - **Real-Time Location**: Secure API endpoints use browser geolocation and Leaflet.js for interactive map-based location selection, storing coordinates and calculating distances with `geopy`.
 - **Automatic Model Retraining**: A background threading system automatically retrains the ML model upon data changes, using debouncing and smart queue management.
 - **Interactive Dashboard**: Provides system statistics, organ distribution, and quick actions.
-- **Enhanced Compatibility Matching**: Comprehensive matching display with 10 detailed columns:
-  1. **Donor Name** - Full name with blood group and organ type
-  2. **Recipient Name** - Full name with blood group and organ needed
-  3. **Blood Compatibility** - Yes/No badge indicating ABO compatibility
-  4. **HLA Match Score** - Percentage match (0-100%) with color coding
-  5. **Storage Score** - Organ freshness score (0-100) based on storage hours
-  6. **Urgency Level** - Recipient urgency (1-4 scale) with color-coded badges
-  7. **Donor Medical Conditions** - Display of Diabetes, Hypertension, Smoking, Alcohol status
-  8. **Recipient Medical Conditions** - Display of Diabetes, Hypertension status
-  9. **Distance** - GPS distance between donor and recipient in kilometers
-  10. **Final Compatibility** - ML-predicted match percentage with visual indicators
+- **Enhanced Compatibility Matching**: Comprehensive matching display with 12 detailed columns:
+  1. **Donor ID** - Unique donor identifier with blue badge
+  2. **Donor Name** - Full name with blood group and organ type
+  3. **Recipient ID** - Unique recipient identifier with green badge
+  4. **Recipient Name** - Full name with blood group and organ needed
+  5. **Blood Compatibility** - Yes/No badge indicating ABO compatibility
+  6. **HLA Match Score** - Percentage match (0-100%) with color coding
+  7. **Storage Score** - Organ freshness score (0-100) based on storage hours
+  8. **Urgency Level** - Recipient urgency (1-10 scale) with color-coded badges
+  9. **Donor Medical Conditions** - Display of Diabetes, Hypertension, Smoking, Alcohol status
+  10. **Recipient Medical Conditions** - Display of Diabetes, Hypertension status
+  11. **Distance** - GPS distance between donor and recipient in kilometers
+  12. **Final Compatibility** - ML-predicted match percentage with visual indicators
   
   Medical conditions and location data are used internally by the ML model for training and contribute to the final compatibility score.
 - **Advanced Model Evaluation**: Comprehensive ML metrics including confusion matrix heatmap, ROC curve with AUC, classification report, and feature importance analysis.
