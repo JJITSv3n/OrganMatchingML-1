@@ -4,15 +4,15 @@ An intelligent, production-ready web application that uses Machine Learning to m
 
 ---
 
-## 🎯 Project Overview
+## Project Overview
 
 OrganMatch is a comprehensive organ donation matching system built with Flask, PostgreSQL, and scikit-learn. It leverages a Random Forest machine learning model to predict donor-recipient compatibility based on medical, genetic, and geographical factors, streamlining the organ matching process for healthcare providers.
 
 ---
 
-## ✨ Key Improvements & Features
+##  Key Improvements & Features
 
-### 🤖 Machine Learning Engine
+### Machine Learning Engine
 - **Random Forest Classifier** with 100 decision trees for accurate compatibility prediction
 - **12 Engineered Features** including HLA match score, blood compatibility, organ freshness, GPS distance, age difference, medical risk scores, and more
 - **Intelligent Missing Data Handling** - automatically manages incomplete data with smart defaults to prevent system crashes
@@ -20,7 +20,7 @@ OrganMatch is a comprehensive organ donation matching system built with Flask, P
 - **Compatibility Scores** - generates 0-100% match percentages for every donor-recipient pair
 - **Customizable ML Parameters** - adjust Random Forest hyperparameters (n_estimators, max_depth, min_samples_split, min_samples_leaf) through the Settings page
 
-### 📊 Advanced Analytics & Visualization
+### Advanced Analytics & Visualization
 - **Comprehensive Model Evaluation** with:
   - Confusion Matrix heatmap
   - ROC Curve with AUC score
@@ -33,7 +33,7 @@ OrganMatch is a comprehensive organ donation matching system built with Flask, P
   - Quick action buttons
 - **System Logs Page** - terminal-style interface with chronological, color-coded logs stored in database
 
-### 🩺 Enhanced Compatibility Matching
+### Enhanced Compatibility Matching
 The Matches page displays 12 detailed columns for comprehensive evaluation:
 1. **Donor ID** - Unique identifier with blue badge
 2. **Donor Name** - Full name with blood group and organ type
@@ -48,7 +48,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 11. **Distance** - GPS distance in kilometers
 12. **Final Compatibility** - ML-predicted match percentage with visual indicators
 
-### 🗺️ Real-Time Location Features
+### Real-Time Location Features
 - **Interactive Map Selection** - Leaflet.js powered map interface for location selection
 - **"Get Current Location"** button using browser geolocation API
 - **"View Location"** feature that opens an interactive map modal with:
@@ -58,7 +58,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 - **GPS Distance Calculation** - geodesic distance between donor-recipient pairs using geopy
 - **Location Storage** - coordinates stored in database for persistent tracking
 
-### 📁 Data Management
+### Data Management
 - **Individual Registration** - dedicated forms for donors and recipients with:
   - Medical information (Age, Gender, Blood Group, HLA Typing)
   - Health conditions (Diabetes, Hypertension, Smoking, Alcohol)
@@ -72,14 +72,14 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 - **Data Export** - export donor and recipient data to CSV files
 - **Required Field Validation** - ensures Age, Gender, Blood Group, HLA Typing, and Medical Conditions are provided
 
-### 🔐 Security & Authentication
+### Security & Authentication
 - **Secure User Authentication** with Flask-Login
 - **Password Hashing** for secure credential storage
 - **Session Management** with CSRF protection
 - **Mandatory SESSION_SECRET** in production environment
 - **Database Connection Pooling** for performance and security
 
-### 🎨 Modern UI/UX Design
+### Modern UI/UX Design
 - **Purple Gradient Theme** (#667eea → #764ba2)
 - **Glassmorphism Effects** for modern, elegant appearance
 - **Professional Component Library** with consistent design patterns
@@ -88,7 +88,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 - **Bootstrap 5** integration for reliable UI components
 - **Interactive Elements** with smooth animations and transitions
 
-### 🏗️ Production-Ready Architecture
+### Production-Ready Architecture
 - **Environment-based Configuration** (`config.py`) with Development, Production, and Testing modes
 - **PostgreSQL Support** for production (Replit's built-in service)
 - **SQLite Fallback** for local development
@@ -105,7 +105,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
   - `/static` - CSS, JavaScript, images
   - `/data` - Sample CSV files
 
-### 🛠️ Development Tools
+### Development Tools
 - **VS Code Integration** with pre-configured settings:
   - `setup_vscode.sh` and `setup_vscode.bat` scripts
   - `run.sh` and `run.bat` for easy startup
@@ -114,7 +114,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 - **System Logging** with database persistence for debugging
 - **Error Handling** with graceful fallbacks throughout the application
 
-### 🚀 Deployment Support
+### Deployment Support
 - **Multi-Platform Deployment** guides for:
   - Heroku
   - Railway
@@ -127,7 +127,7 @@ The Matches page displays 12 detailed columns for comprehensive evaluation:
 
 ---
 
-## 🧬 ML Feature Engineering
+## ML Feature Engineering
 
 The system calculates 12 medically-relevant features for compatibility prediction:
 
@@ -152,7 +152,7 @@ The system calculates 12 medically-relevant features for compatibility predictio
 
 ---
 
-## 📦 Technology Stack
+## Technology Stack
 
 ### Backend
 - **Flask 3.0.0** - Web framework
@@ -173,7 +173,7 @@ The system calculates 12 medically-relevant features for compatibility predictio
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Python 3.8+
@@ -219,7 +219,7 @@ Open your browser and navigate to: http://localhost:5000
 
 ---
 
-## 📖 Usage Guide
+## Usage Guide
 
 ### 1. User Registration & Login
 - Create an account on the registration page
@@ -272,7 +272,7 @@ Open your browser and navigate to: http://localhost:5000
 
 ---
 
-## 🔄 Automatic Model Retraining
+## Automatic Model Retraining
 
 The system automatically retrains the ML model when:
 - New donors are added (individually or via CSV)
@@ -288,7 +288,7 @@ The system automatically retrains the ML model when:
 
 ---
 
-## 📊 Database Schema
+## Database Schema
 
 ### Users Table
 - id, username, email, password_hash, created_at
@@ -311,7 +311,7 @@ The system automatically retrains the ML model when:
 
 ---
 
-## 🎯 Future Enhancements
+## Future Enhancements
 
 Potential improvements for future versions:
 - Real-time notifications for new high-compatibility matches
@@ -325,13 +325,13 @@ Potential improvements for future versions:
 
 ---
 
-## 📝 License
+## License
 
 This project is intended for educational and healthcare purposes. Please ensure compliance with local healthcare regulations and data protection laws when deploying.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Please follow these guidelines:
 1. Fork the repository
@@ -342,13 +342,13 @@ Contributions are welcome! Please follow these guidelines:
 
 ---
 
-## 📧 Support
+## Support
 
 For questions, issues, or feature requests, please open an issue on the project repository.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Medical compatibility algorithms based on established transplant medicine guidelines
 - UI design inspired by modern healthcare applications
@@ -356,4 +356,4 @@ For questions, issues, or feature requests, please open an issue on the project 
 
 ---
 
-**OrganMatch** - Saving lives through intelligent organ matching technology 💚
+**OrganMatch** - Saving lives through intelligent organ matching technology
